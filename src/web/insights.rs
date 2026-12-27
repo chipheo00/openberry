@@ -37,7 +37,7 @@ fn build_insights_summary_text(
         lines.push(format!("😴 Sleep week: {week_sleep_total} total · {week_sleep_avg} avg/day"));
     }
     if lines.len() == 1 {
-        lines.push("No tracked insights yet.".to_string());
+        lines.push("Chưa có dữ liệu phân tích.".to_string());
     }
     lines.join("\n")
 }
@@ -215,7 +215,7 @@ pub(super) async fn render_insights_page(
         None => None,
     };
     let ctx = context! {
-        title => "Insights",
+        title => "Phân tích",
         active_nav => "insights",
         user => Serde(user),
         children => Serde(views),

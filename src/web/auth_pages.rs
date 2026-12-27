@@ -37,9 +37,9 @@ fn render_auth_page(
     invite_code: &str,
 ) -> Response {
     let title = if template == "signup.html" {
-        "Create your account"
+        "Tạo tài khoản"
     } else {
-        "Sign in"
+        "Đăng nhập"
     };
     let ctx = context! {
         title => title,

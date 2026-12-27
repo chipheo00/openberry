@@ -44,27 +44,27 @@ pub(super) async fn import_job_views(
                 .iter()
                 .find(|child| child.id == job.child_id)
                 .map(|child| child.name.clone())
-                .unwrap_or_else(|| "Child".to_string());
+                .unwrap_or_else(|| "Bé".to_string());
             let (status_label, message) = match job.status.as_str() {
                 "done" => (
                     "Done".to_string(),
                     job.result
                         .clone()
-                        .unwrap_or_else(|| "Import finished.".to_string()),
+                        .unwrap_or_else(|| "Nhập xong.".to_string()),
                 ),
                 "failed" => (
-                    "Failed".to_string(),
+                    "Thất bại".to_string(),
                     job.error
                         .clone()
-                        .unwrap_or_else(|| "The import failed.".to_string()),
+                        .unwrap_or_else(|| "Nhập thất bại.".to_string()),
                 ),
                 "running" => {
                     active = true;
-                    ("Running".to_string(), "Importing entries now…".to_string())
+                    ("Đang chạy".to_string(), "Importing entries now…".to_string())
                 }
                 _ => {
                     active = true;
-                    ("Queued".to_string(), "Waiting to start…".to_string())
+                    ("Đã xếp hàng".to_string(), "Waiting to start…".to_string())
                 }
             };
             ImportJobView {
@@ -206,7 +206,7 @@ async fn preview_huckleberry_import(
         .map_err(|err| match err {
             AppError::BadRequest(message) => message,
             AppError::Internal(detail) => detail,
-            AppError::NotFound => "Import review not found.".to_string(),
+            AppError::NotFound => "Không tìm thấy bản xem trước.".to_string(),
         })
 }
 
@@ -259,7 +259,7 @@ async fn confirm_huckleberry_import(
     let token = form.token.as_deref().map(str::trim).filter(|v| !v.is_empty());
     let Some(token) = token else {
         return Err(
-            "This import review has expired or was already used. Upload the CSV again to review it."
+            "Bản xem trước đã hết hạn hoặc đã dùng. Tải lại CSV."
                 .to_string(),
         );
     };
@@ -282,13 +282,13 @@ async fn confirm_huckleberry_import(
         .await
         .map_err(|err| format!("database: {err}"))?
         .ok_or_else(|| {
-            "This import review has expired or was already used. Upload the CSV again to review it."
+            "Bản xem trước đã hết hạn hoặc đã dùng. Tải lại CSV."
                 .to_string()
         })?;
     let _ = db::get_child(&conn, preview.family_id, preview.child_id)
         .await
         .map_err(|err| format!("database: {err}"))?
-        .ok_or_else(|| "That child profile no longer exists. Upload the CSV again.".to_string())?;
+        .ok_or_else(|| "Hồ sơ bé không còn tồn tại. Tải lại CSV.".to_string())?;
     let payload = jobs::import_payload(&preview.csv_text, preview.tz_offset)?;
     db::enqueue_job(
         &conn,
@@ -302,7 +302,7 @@ async fn confirm_huckleberry_import(
     )
     .await
     .map_err(|err| format!("database: {err}"))?
-    .ok_or_else(|| "The import job could not be queued. Try again.".to_string())?;
+    .ok_or_else(|| "Không xếp được việc nhập. Thử lại.".to_string())?;
     // One-time use: the job now holds the CSV text, so the preview can go.
     let _ = db::delete_import_preview(&conn, token, user.family_id, user.id).await;
     Ok("Import queued. It runs in the background; its status is shown below.".to_string())
@@ -317,12 +317,12 @@ fn import_job_notice(job: &db::Job) -> String {
         "done" => job
             .result
             .clone()
-            .unwrap_or_else(|| "This import is already finished.".to_string()),
+            .unwrap_or_else(|| "Lần nhập này đã xong.".to_string()),
         "failed" => job.error.clone().unwrap_or_else(|| {
-            "This import already failed. Upload the CSV again to retry.".to_string()
+            "Lần nhập này đã thất bại. Tải lại CSV để thử.".to_string()
         }),
-        "running" => "This import is already running. Its status is shown on this page.".to_string(),
-        _ => "This import is already queued. Its status is shown on this page.".to_string(),
+        "running" => "Lần nhập này đang chạy. Trạng thái hiển thị ở trang này.".to_string(),
+        _ => "Lần nhập này đã xếp hàng. Trạng thái hiển thị ở trang này.".to_string(),
     }
 }
 
@@ -332,7 +332,7 @@ pub(super) async fn import_cancel(
     headers: HeaderMap,
     Form(form): Form<ImportTokenForm>,
 ) -> Response {
-    let notice = "Import cancelled. Nothing was saved.".to_string();
+    let notice = "Đã huỷ nhập. Không có gì được lưu.".to_string();
     if let Some(token) = form.token.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
         if let Ok(conn) = state.db.conn() {
             let _ = db::delete_import_preview(&conn, token, user.family_id, user.id).await;
@@ -462,7 +462,7 @@ async fn render_import_review_page(
     let views = child_views(&children_raw, Some(child.id), offset, now);
     let selected_view = views.iter().find(|view| view.id == child.id).cloned();
     let ctx = context! {
-        title => "Review import",
+        title => "Xem lại bản nhập",
         active_nav => "settings",
         user => Serde(user),
         children => Serde(views),
@@ -482,14 +482,14 @@ async fn read_import_upload(
     while let Some(field) = multipart
         .next_field()
         .await
-        .map_err(|_| "Could not read the uploaded file. Try choosing the CSV again.".to_string())?
+        .map_err(|_| "Không đọc được file. Thử chọn lại CSV.".to_string())?
     {
         match field.name() {
             Some("file" | "csv") => {
                 let bytes = field
                     .bytes()
                     .await
-                    .map_err(|_| "Could not read the uploaded file. Try choosing the CSV again.".to_string())?;
+                    .map_err(|_| "Không đọc được file. Thử chọn lại CSV.".to_string())?;
                 if bytes.len() > importer::MAX_IMPORT_BYTES {
                     return Err(format!(
                         "That CSV is too large ({} MB). The limit is {} MB.",
@@ -504,7 +504,7 @@ async fn read_import_upload(
                     field
                         .text()
                         .await
-                        .map_err(|_| "Could not read the import form.".to_string())?,
+                        .map_err(|_| "Không đọc được form nhập.".to_string())?,
                 );
             }
             _ => {}
@@ -512,10 +512,10 @@ async fn read_import_upload(
     }
 
     let Some(bytes) = file_bytes else {
-        return Err("Choose a Huckleberry CSV file to upload.".to_string());
+        return Err("Chọn file CSV Huckleberry để tải lên.".to_string());
     };
     if bytes.is_empty() {
-        return Err("Choose a Huckleberry CSV file to upload.".to_string());
+        return Err("Chọn file CSV Huckleberry để tải lên.".to_string());
     }
     let text = String::from_utf8_lossy(&bytes).into_owned();
     Ok((text, child_raw))
@@ -581,13 +581,13 @@ async fn resolve_import_child(
     match child_raw.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
         Some(raw) => {
             let Ok(child_id) = raw.parse::<i64>() else {
-                return Err("Choose which child this CSV belongs to.".to_string());
+                return Err("Chọn bé mà file CSV này thuộc về.".to_string());
             };
             children
                 .iter()
                 .find(|child| child.id == child_id)
                 .cloned()
-                .ok_or_else(|| "Choose one of your children for this CSV.".to_string())
+                .ok_or_else(|| "Chọn một bé cho file CSV này.".to_string())
         }
         None => pick_selected_child(&children, headers).ok_or_else(|| {
             "Add a child first: Huckleberry CSV files do not say which child they belong to."
