@@ -19,11 +19,11 @@ use super::AppState;
 use crate::auth::{self, CurrentUser};
 use crate::db::{self, Child};
 use crate::domain::{
-    self, age_days, child_views, day_bounds, event_view, events_for_day, filter_tracked_events,
-    format_date_long, format_duration_short, format_local_input, input_temperature_from_c,
-    input_volume_from_ml, local_date, parse_date, sweetspot_with_window, tile_summary, time_ago,
-    today_summary, today_summary_text, tz_offset, EventView, SweetSpotView, TileView, TodaySummary,
-    TrackingFlags,
+    self, age_days, child_views, day_bounds, easy_view, event_view, events_for_day,
+    filter_tracked_events, format_date_long, format_duration_short, format_local_input,
+    input_temperature_from_c, input_volume_from_ml, local_date, parse_date,
+    sweetspot_with_window, tile_summary, time_ago, today_summary, today_summary_text, tz_offset,
+    EasyView, EventView, SweetSpotView, TileView, TodaySummary, TrackingFlags,
 };
 
 #[derive(Clone, Debug, Serialize)]
@@ -61,6 +61,7 @@ pub(crate) struct HomeView {
     pub(crate) age_label: String,
     pub(crate) tracking: TrackingFlags,
     pub(crate) sweetspot: SweetSpotView,
+    pub(crate) easy: EasyView,
     pub(crate) sleep_goal_line: String,
     pub(crate) sleep: SleepTileView,
     pub(crate) nursing: NursingTileView,
@@ -151,9 +152,9 @@ pub(crate) async fn build_home_view(
     let sleep_tile = if let Some(sleep) = latest_sleep.as_ref() {
         let end = sleep.ended_at.unwrap_or(sleep.started_at);
         SleepTileView {
-            headline: "Start sleep".to_string(),
+            headline: "Bắt đầu ngủ".to_string(),
             summary: format!(
-                "Woke {} · slept {}",
+                "Dậy {} · đã ngủ {}",
                 time_ago(end, now),
                 format_duration_short(end - sleep.started_at)
             ),
@@ -162,8 +163,8 @@ pub(crate) async fn build_home_view(
         }
     } else {
         SleepTileView {
-            headline: "Start sleep".to_string(),
-            summary: "No sleep logged yet".to_string(),
+            headline: "Bắt đầu ngủ".to_string(),
+            summary: "Chưa ghi giấc ngủ nào".to_string(),
             timer_started_at: timer_sleep_start,
             timer_started_by: timer_sleep_by,
         }
@@ -199,14 +200,14 @@ pub(crate) async fn build_home_view(
     let mut solids_last_foods = String::new();
     let mut temperature_last_value = String::new();
     for (kind, title) in [
-        ("bottle", "Bottle"),
-        ("diaper", "Diaper"),
-        ("pumping", "Pumping"),
-        ("solids", "Solids"),
-        ("growth", "Growth"),
-        ("medicine", "Medicine"),
-        ("temperature", "Temperature"),
-        ("milestone", "Milestone"),
+        ("bottle", "Bú bình"),
+        ("diaper", "Tã"),
+        ("pumping", "Hút sữa"),
+        ("solids", "Ăn dặm"),
+        ("growth", "Tăng trưởng"),
+        ("medicine", "Thuốc"),
+        ("temperature", "Nhiệt độ"),
+        ("milestone", "Bước phát triển"),
     ] {
         if !tracking.contains(kind) {
             continue;
@@ -277,6 +278,13 @@ pub(crate) async fn build_home_view(
         String::new()
     };
 
+    // EASY card: needs both sleep and feeds tracked to place the baby in a cycle.
+    let easy = if tracking.sleep && tracking.feeds {
+        easy_view(age_days_value, &today_events, now, offset)
+    } else {
+        easy_view(age_days_value, &[], now, offset)
+    };
+
     // Show today's bottle total on the bottle tile so caregivers can see daily intake at a glance.
     if tracking.bottle {
         let bottle_ml_today: i64 = today_events
@@ -286,9 +294,9 @@ pub(crate) async fn build_home_view(
             .sum();
         if bottle_ml_today > 0 {
             if let Some(tile) = tiles.iter_mut().find(|tile| tile.kind == "bottle") {
-                if tile.summary != "Tap to log" {
+                if tile.summary != "Chạm để ghi" {
                     tile.summary = format!(
-                        "{} · {} today",
+                        "{} · {} hôm nay",
                         tile.summary,
                         domain::volume_ml_text(bottle_ml_today, metric)
                     );
@@ -314,15 +322,15 @@ pub(crate) async fn build_home_view(
                 .count();
             let mut parts: Vec<String> = Vec::new();
             if wet > 0 {
-                parts.push(format!("{wet} wet"));
+                parts.push(format!("{wet} tiễu"));
             }
             if dirty > 0 {
-                parts.push(format!("{dirty} dirty"));
+                parts.push(format!("{dirty} ỉa"));
             }
             if !parts.is_empty() {
                 if let Some(tile) = tiles.iter_mut().find(|tile| tile.kind == "diaper") {
-                    if tile.summary != "Tap to log" {
-                        tile.summary = format!("{} · {} today", tile.summary, parts.join(", "));
+                    if tile.summary != "Chạm để ghi" {
+                        tile.summary = format!("{} · {} hôm nay", tile.summary, parts.join(", "));
                     }
                 }
             }
@@ -338,9 +346,9 @@ pub(crate) async fn build_home_view(
             .filter(|event| event.started_at >= day_start && event.started_at < day_end)
             .map(|event| event.left_minutes.unwrap_or(0) + event.right_minutes.unwrap_or(0))
             .sum();
-        if nursing_minutes_today > 0 && nursing_tile.summary != "Tap to log" {
+        if nursing_minutes_today > 0 && nursing_tile.summary != "Chạm để ghi" {
             nursing_tile.summary = format!(
-                "{} · {} today",
+                "{} · {} hôm nay",
                 nursing_tile.summary,
                 format_duration_short(nursing_minutes_today * 60)
             );
@@ -371,8 +379,8 @@ pub(crate) async fn build_home_view(
             };
             if !today_total.is_empty() {
                 if let Some(tile) = tiles.iter_mut().find(|tile| tile.kind == "pumping") {
-                    if tile.summary != "Tap to log" {
-                        tile.summary = format!("{} · {} today", tile.summary, today_total);
+                    if tile.summary != "Chạm để ghi" {
+                        tile.summary = format!("{} · {} hôm nay", tile.summary, today_total);
                     }
                 }
             }
@@ -387,11 +395,11 @@ pub(crate) async fn build_home_view(
             .count();
         if solids_count_today > 0 {
             if let Some(tile) = tiles.iter_mut().find(|tile| tile.kind == "solids") {
-                if tile.summary != "Tap to log" {
+                if tile.summary != "Chạm để ghi" {
                     let label = if solids_count_today == 1 {
-                        "1 meal today".to_string()
+                        "1 bữa hôm nay".to_string()
                     } else {
-                        format!("{solids_count_today} meals today")
+                        format!("{solids_count_today} bữa hôm nay")
                     };
                     tile.summary = format!("{} · {}", tile.summary, label);
                 }
@@ -434,6 +442,7 @@ pub(crate) async fn build_home_view(
         age_label: domain::age_label(&child.birth_date, today),
         tracking,
         sweetspot: sweetspot_view,
+        easy,
         sleep_goal_line,
         sleep: sleep_tile,
         nursing: nursing_tile,
@@ -476,7 +485,7 @@ async fn render_home_page(
     };
     let today_date = local_date(now, offset).format("%Y-%m-%d").to_string();
     let ctx = context! {
-        title => "Today",
+        title => "Hôm nay",
         active_nav => "home",
         user => Serde(user),
         children => Serde(views),
@@ -536,16 +545,16 @@ pub(crate) fn validate_child_profile(
 ) -> Result<(String, String), String> {
     let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
     if name.is_empty() {
-        return Err("Enter your child's name.".to_string());
+        return Err("Nhập tên bé.".to_string());
     }
     if name.chars().count() > 40 {
-        return Err("Name must be 40 characters or fewer.".to_string());
+        return Err("Tên không quá 40 ký tự.".to_string());
     }
     match parse_date(birth_raw) {
-        None => Err("Enter a valid birth date.".to_string()),
-        Some(date) if date > today => Err("Birth date cannot be in the future.".to_string()),
+        None => Err("Nhập ngày sinh hợp lệ.".to_string()),
+        Some(date) if date > today => Err("Ngày sinh không được ở tương lai.".to_string()),
         Some(date) if date < NaiveDate::from_ymd_opt(1990, 1, 1).unwrap() => {
-            Err("Enter a valid birth date.".to_string())
+            Err("Nhập ngày sinh hợp lệ.".to_string())
         }
         Some(date) => Ok((name, date.format("%Y-%m-%d").to_string())),
     }

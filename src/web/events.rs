@@ -71,7 +71,7 @@ pub(super) fn clean_note(raw: Option<&str>) -> Result<Option<String>, String> {
         return Ok(None);
     };
     if text.chars().count() > 500 {
-        return Err("Note must be 500 characters or fewer.".to_string());
+        return Err("Ghi chú không quá 500 ký tự.".to_string());
     }
     Ok(Some(text))
 }
@@ -103,18 +103,18 @@ fn parse_opt_minutes(raw: Option<&str>, name: &str) -> Result<Option<i64>, Strin
 fn parse_at(raw: Option<&str>, now: i64, offset: i32) -> Result<i64, String> {
     let ts = match clean_opt(raw) {
         Some(text) => {
-            parse_local_datetime(&text, offset).ok_or_else(|| "Enter a valid time.".to_string())?
+            parse_local_datetime(&text, offset).ok_or_else(|| "Nhập giờ hợp lệ.".to_string())?
         }
         None => now,
     };
     if ts > now + 300 {
-        return Err("Time cannot be in the future.".to_string());
+        return Err("Giờ không được ở tương lai.".to_string());
     }
     Ok(ts)
 }
 
 pub(crate) fn birth_start_ts(child: &Child, offset: i32) -> Result<i64, String> {
-    let date = parse_date(&child.birth_date).ok_or_else(|| "Child birth date is invalid.".to_string())?;
+    let date = parse_date(&child.birth_date).ok_or_else(|| "Ngày sinh của bé không hợp lệ.".to_string())?;
     Ok(day_bounds(date, offset).0)
 }
 
@@ -143,34 +143,34 @@ fn build_event(
         "sleep" => {
             let start = clean_opt(form.started_at.as_deref())
                 .and_then(|raw| parse_local_datetime(&raw, offset))
-                .ok_or_else(|| "Enter a valid sleep start time.".to_string())?;
+                .ok_or_else(|| "Nhập giờ bắt đầu ngủ hợp lệ.".to_string())?;
             if start < earliest {
-                return Err("Sleep time cannot be before the birth date.".to_string());
+                return Err("Giờ ngủ không được trước ngày sinh.".to_string());
             }
             if start > now + 300 {
-                return Err("Sleep start time cannot be in the future.".to_string());
+                return Err("Giờ bắt đầu ngủ không được ở tương lai.".to_string());
             }
             let end_raw = clean_opt(form.ended_at.as_deref());
             let end = match end_raw {
                 Some(raw) => Some(
                     parse_local_datetime(&raw, offset)
-                        .ok_or_else(|| "Enter a valid wake-up time.".to_string())?,
+                        .ok_or_else(|| "Nhập giờ dậy hợp lệ.".to_string())?,
                 ),
                 None if require_sleep_end => {
-                    return Err("Enter a valid wake-up time.".to_string())
+                    return Err("Nhập giờ dậy hợp lệ.".to_string())
                 }
                 None => None,
             };
             if let Some(end) = end {
                 if end > now + 300 {
-                    return Err("Wake-up time cannot be in the future.".to_string());
+                    return Err("Giờ dậy không được ở tương lai.".to_string());
                 }
                 if end <= start {
-                    return Err("Wake-up time must be after the sleep start time.".to_string());
+                    return Err("Giờ dậy phải sau giờ bắt đầu ngủ.".to_string());
                 }
                 if end - start > 24 * 3600 {
                     return Err(
-                        "A sleep longer than 24 hours looks wrong. Check the times.".to_string(),
+                        "Giấc ngủ dài hơn 24 giờ có vẻ sai. Kiểm tra lại giờ.".to_string(),
                     );
                 }
             }
@@ -180,22 +180,22 @@ fn build_event(
         "nursing" => {
             let start = clean_opt(form.started_at.as_deref())
                 .and_then(|raw| parse_local_datetime(&raw, offset))
-                .ok_or_else(|| "Enter a valid start time.".to_string())?;
+                .ok_or_else(|| "Nhập giờ bắt đầu hợp lệ.".to_string())?;
             if start < earliest {
-                return Err("Nursing time cannot be before the birth date.".to_string());
+                return Err("Giờ bú không được trước ngày sinh.".to_string());
             }
             if start > now + 300 {
-                return Err("Start time cannot be in the future.".to_string());
+                return Err("Giờ bắt đầu không được ở tương lai.".to_string());
             }
             let left = parse_opt_minutes(form.left_minutes.as_deref(), "left minutes")?
                 .unwrap_or(0);
             let right = parse_opt_minutes(form.right_minutes.as_deref(), "right minutes")?
                 .unwrap_or(0);
             if left <= 0 && right <= 0 {
-                return Err("Add left or right minutes.".to_string());
+                return Err("Nhập số phút bên trái hoặc phải.".to_string());
             }
             if left > 600 || right > 600 {
-                return Err("Nursing time must be 600 minutes or less per side.".to_string());
+                return Err("Thời gian bú mỗi bên không quá 600 phút.".to_string());
             }
             let ended_at = start + (left + right) * 60;
             out.started_at = start;
@@ -209,23 +209,23 @@ fn build_event(
                 return Err("Time cannot be before the birth date.".to_string());
             }
             let amount = parse_opt_number(form.amount.as_deref(), "amount")?
-                .ok_or_else(|| "Enter the bottle amount.".to_string())?;
+                .ok_or_else(|| "Nhập lượng sữa.".to_string())?;
             if amount <= 0.0 {
-                return Err("Enter an amount greater than zero.".to_string());
+                return Err("Nhập lượng lớn hơn 0.".to_string());
             }
             let ml = input_volume_to_ml(amount, metric);
             if ml <= 0 {
-                return Err("Enter an amount greater than zero.".to_string());
+                return Err("Nhập lượng lớn hơn 0.".to_string());
             }
             if ml > 2000 {
-                return Err("That bottle amount looks too large. Check the amount.".to_string());
+                return Err("Lượng bình có vẻ quá lớn. Kiểm tra lại.".to_string());
             }
             let subtype = match form.subtype.as_deref().unwrap_or("") {
                 "breast_milk" => Some("breast_milk".to_string()),
                 "formula" => Some("formula".to_string()),
                 "mixed" => Some("mixed".to_string()),
                 "" => None,
-                _ => return Err("Choose a valid bottle type.".to_string()),
+                _ => return Err("Chọn loại sữa hợp lệ.".to_string()),
             };
             out.started_at = at;
             out.amount_ml = Some(ml);
@@ -240,7 +240,7 @@ fn build_event(
                 "wet" => "wet",
                 "dirty" => "dirty",
                 "both" => "both",
-                _ => return Err("Choose wet, dirty, or both.".to_string()),
+                _ => return Err("Chọn tiễu, ỉa, hoặc cả hai.".to_string()),
             };
             out.started_at = at;
             out.subtype = Some(subtype.to_string());
@@ -253,24 +253,24 @@ fn build_event(
             let amount = parse_opt_number(form.amount.as_deref(), "amount")?;
             let duration = parse_opt_minutes(form.duration_minutes.as_deref(), "duration")?;
             if amount.is_none() && duration.is_none() {
-                return Err("Add an amount or a duration.".to_string());
+                return Err("Nhập lượng sữa hoặc thời gian.".to_string());
             }
             if let Some(amount) = amount {
                 if amount <= 0.0 {
-                    return Err("Enter an amount greater than zero.".to_string());
+                    return Err("Nhập lượng lớn hơn 0.".to_string());
                 }
                 let ml = input_volume_to_ml(amount, metric);
                 if ml <= 0 {
-                    return Err("Enter an amount greater than zero.".to_string());
+                    return Err("Nhập lượng lớn hơn 0.".to_string());
                 }
                 if ml > 2000 {
-                    return Err("That pumping amount looks too large. Check the amount.".to_string());
+                    return Err("Lượng hút sữa có vẻ quá lớn. Kiểm tra lại.".to_string());
                 }
                 out.amount_ml = Some(ml);
             }
             if let Some(duration) = duration {
                 if duration == 0 || duration > 240 {
-                    return Err("Pumping duration must be between 1 and 240 minutes.".to_string());
+                    return Err("Thời gian hút sữa từ 1 đến 240 phút.".to_string());
                 }
                 out.duration_minutes = Some(duration);
             }
@@ -282,7 +282,7 @@ fn build_event(
                 return Err("Time cannot be before the birth date.".to_string());
             }
             let foods = clean_label(form.label.as_deref(), "Foods", 120)?
-                .ok_or_else(|| "Enter what your child ate.".to_string())?;
+                .ok_or_else(|| "Nhập bé đã ăn gì.".to_string())?;
             out.started_at = at;
             out.label = Some(foods);
         }
@@ -295,35 +295,35 @@ fn build_event(
             let height = parse_opt_number(form.height.as_deref(), "height")?;
             let head = parse_opt_number(form.head.as_deref(), "head measurement")?;
             if weight.is_none() && height.is_none() && head.is_none() {
-                return Err("Add at least one measurement.".to_string());
+                return Err("Nhập ít nhất một số đo.".to_string());
             }
             if let Some(value) = weight {
                 if value <= 0.0 {
-                    return Err("Enter a weight greater than zero.".to_string());
+                    return Err("Nhập cân nặng lớn hơn 0.".to_string());
                 }
                 let grams = input_weight_to_g(value, metric);
                 if !(500..=60_000).contains(&grams) {
-                    return Err("Weight must be between 1.1 lb and 132 lb (0.5–60 kg).".to_string());
+                    return Err("Cân nặng phải từ 0,5–60 kg.".to_string());
                 }
                 out.weight_g = Some(grams);
             }
             if let Some(value) = height {
                 if value <= 0.0 {
-                    return Err("Enter a height greater than zero.".to_string());
+                    return Err("Nhập chiều cao lớn hơn 0.".to_string());
                 }
                 let mm = input_length_to_mm(value, metric);
                 if !(200..=1500).contains(&mm) {
-                    return Err("Height must be between 8 and 59 inches (20–150 cm).".to_string());
+                    return Err("Chiều cao phải từ 20–150 cm.".to_string());
                 }
                 out.height_mm = Some(mm);
             }
             if let Some(value) = head {
                 if value <= 0.0 {
-                    return Err("Enter a head measurement greater than zero.".to_string());
+                    return Err("Nhập vòng đầu lớn hơn 0.".to_string());
                 }
                 let mm = input_length_to_mm(value, metric);
                 if !(200..=700).contains(&mm) {
-                    return Err("Head measurement must be between 8 and 28 inches (20–70 cm).".to_string());
+                    return Err("Vòng đầu phải từ 20–70 cm.".to_string());
                 }
                 out.head_mm = Some(mm);
             }
@@ -334,8 +334,8 @@ fn build_event(
             if at < earliest {
                 return Err("Time cannot be before the birth date.".to_string());
             }
-            let name = clean_label(form.label.as_deref(), "Medicine name", 80)?
-                .ok_or_else(|| "Enter the medicine name.".to_string())?;
+            let name = clean_label(form.label.as_deref(), "Tên thuốc", 80)?
+                .ok_or_else(|| "Nhập tên thuốc.".to_string())?;
             let dose = clean_label(form.dose.as_deref(), "Dose", 80)?;
             out.started_at = at;
             out.label = Some(name);
@@ -347,7 +347,7 @@ fn build_event(
                 return Err("Time cannot be before the birth date.".to_string());
             }
             let value = parse_opt_number(form.temperature.as_deref(), "temperature")?
-                .ok_or_else(|| "Enter the temperature.".to_string())?;
+                .ok_or_else(|| "Nhập nhiệt độ.".to_string())?;
             let celsius = input_temperature_to_c(value, metric);
             if !(30.0..=45.0).contains(&celsius) {
                 return Err("Temperature must be between 30°C and 45°C (86–113°F).".to_string());
@@ -361,7 +361,7 @@ fn build_event(
                 return Err("Time cannot be before the birth date.".to_string());
             }
             let title = clean_label(form.label.as_deref(), "Milestone", 100)?
-                .ok_or_else(|| "Enter a milestone title.".to_string())?;
+                .ok_or_else(|| "Nhập tên bước phát triển.".to_string())?;
             out.started_at = at;
             out.label = Some(title);
         }
@@ -373,7 +373,7 @@ fn build_event(
             out.started_at = at;
             out.label = clean_label(form.label.as_deref(), "Activity", 120)?;
         }
-        _ => return Err("Unknown log type.".to_string()),
+        _ => return Err("Loại bản ghi không xác định.".to_string()),
     }
 
     out.note = clean_note(form.note.as_deref())?;
@@ -382,16 +382,16 @@ fn build_event(
 
 fn logged_message(kind: &str) -> &'static str {
     match kind {
-        "sleep" => "Sleep logged.",
-        "bottle" => "Bottle logged.",
-        "diaper" => "Diaper logged.",
-        "pumping" => "Pumping logged.",
-        "solids" => "Meal logged.",
-        "growth" => "Growth logged.",
-        "medicine" => "Medicine logged.",
-        "temperature" => "Temperature logged.",
-        "milestone" => "Milestone saved.",
-        _ => "Saved.",
+        "sleep" => "Đã ghi giấc ngủ.",
+        "bottle" => "Đã ghi bú bình.",
+        "diaper" => "Đã thay tã.",
+        "pumping" => "Đã ghi hút sữa.",
+        "solids" => "Đã ghi bữa ăn.",
+        "growth" => "Đã ghi số đo.",
+        "medicine" => "Đã ghi thuốc.",
+        "temperature" => "Đã ghi nhiệt độ.",
+        "milestone" => "Đã lưu bước phát triển.",
+        _ => "Đã lưu.",
     }
 }
 
@@ -427,7 +427,7 @@ pub(super) async fn create_event(
     // page or another device that has not refreshed yet. Activity is not a
     // tracked kind but is always allowed.
     let build_result = if !known_kind {
-        Err("Unknown log type.".to_string())
+        Err("Loại bản ghi không xác định.".to_string())
     } else if kind != "activity" && !user.tracks(&kind) {
         Err(tracker_off_message(&kind))
     } else {
@@ -829,7 +829,7 @@ pub(super) async fn delete_event(
         let Some(child) = pick_selected_child(&children, &headers) else {
             return error_redirect(&state, &headers, "/app");
         };
-        match home_content_partial(&state, &user, &child, &headers, Some("Log deleted.")).await {
+        match home_content_partial(&state, &user, &child, &headers, Some("Đã xoá bản ghi.")).await {
             Ok(response) => response,
             Err(err) => err.into_response(),
         }
@@ -944,7 +944,7 @@ mod tests {
         };
         let err = build_event(&form, "bottle", &test_user(), &test_child(), offset, now, true)
             .unwrap_err();
-        assert!(err.contains("greater than zero"), "unexpected error: {err}");
+        assert!(err.contains("lớn hơn 0"), "unexpected error: {err}");
     }
 
     #[test]
@@ -960,7 +960,7 @@ mod tests {
         };
         let err = build_event(&form, "pumping", &test_user(), &test_child(), offset, now, true)
             .unwrap_err();
-        assert!(err.contains("greater than zero"), "unexpected error: {err}");
+        assert!(err.contains("lớn hơn 0"), "unexpected error: {err}");
     }
 
     #[test]
@@ -978,12 +978,12 @@ mod tests {
         let form = EventForm {
             kind: Some("activity".to_string()),
             at: Some(at),
-            label: Some("Tummy time".to_string()),
+            label: Some("Nằm súp".to_string()),
             ..Default::default()
         };
         let event = build_event(&form, "activity", &test_user(), &test_child(), offset, now, true)
             .unwrap();
         assert_eq!(event.kind, "activity");
-        assert_eq!(event.label.as_deref(), Some("Tummy time"));
+        assert_eq!(event.label.as_deref(), Some("Nằm súp"));
     }
 }

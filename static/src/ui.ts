@@ -38,7 +38,7 @@ window.hbToast = showToast;
 document.body.addEventListener("hxToast", (event) => {
   const detail = (event as CustomEvent).detail;
   const value = detail && typeof detail === "object" ? detail.value : detail;
-  showToast(value || "Saved.");
+  showToast(value || "Đã lưu.");
 });
 
 document.body.addEventListener("hxCloseDialogs", () => {
@@ -70,10 +70,10 @@ document.addEventListener(
 );
 
 document.body.addEventListener("htmx:responseError", () => {
-  showToast("Something went wrong. Try again.");
+  showToast("Có lỗi xảy ra. Thử lại.");
 });
 document.body.addEventListener("htmx:sendError", () => {
-  showToast("You're offline. Reconnect and try again.");
+  showToast("Bạn đang ngoại tuyến. Kết nối lại và thử.");
 });
 document.body.addEventListener("htmx:beforeRequest", (event) => {
   const detail = (event as CustomEvent).detail;
@@ -355,7 +355,7 @@ window.addEventListener("appinstalled", () => {
   document.querySelectorAll<HTMLElement>("#install-btn").forEach((button) => {
     button.hidden = true;
   });
-  showToast("OpenBerry installed.");
+  showToast("Đã cài OpenBerry.");
 });
 document.addEventListener("click", (event) => {
   const el = event.target instanceof Element ? event.target : null;

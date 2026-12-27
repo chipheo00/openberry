@@ -25,10 +25,10 @@ fn timer_bad_request(message: &str) -> Response {
 
 fn validate_nursing_span(started_at: i64, ended_at: i64) -> Result<(), &'static str> {
     if ended_at <= started_at {
-        return Err("End time must be after the start time.");
+        return Err("Giờ kết thúc phải sau giờ bắt đầu.");
     }
     if ended_at - started_at > 24 * 3600 {
-        return Err("A nursing session longer than 24 hours looks wrong. Check the times.");
+        return Err("Buổi bú dài hơn 24 giờ có vẻ sai. Kiểm tra lại giờ.");
     }
     Ok(())
 }
@@ -140,19 +140,19 @@ pub(super) async fn sleep_commit(
         Err(message) => return timer_bad_request(&message),
     };
     if started_at < earliest {
-        return timer_bad_request("Sleep time cannot be before the birth date.");
+        return timer_bad_request("Giờ ngủ không được trước ngày sinh.");
     }
     if started_at > now + 300 {
-        return timer_bad_request("Sleep start time cannot be in the future.");
+        return timer_bad_request("Giờ bắt đầu ngủ không được ở tương lai.");
     }
     if ended_at > now + 300 {
-        return timer_bad_request("Wake-up time cannot be in the future.");
+        return timer_bad_request("Giờ dậy không được ở tương lai.");
     }
     if ended_at <= started_at {
-        return timer_bad_request("Wake-up time must be after the sleep start time.");
+        return timer_bad_request("Giờ dậy phải sau giờ bắt đầu ngủ.");
     }
     if ended_at - started_at > 24 * 3600 {
-        return timer_bad_request("A sleep longer than 24 hours looks wrong. Check the times.");
+        return timer_bad_request("Giấc ngủ dài hơn 24 giờ có vẻ sai. Kiểm tra lại giờ.");
     }
 
     // Clear any timer row left by an older server-side timer before saving.
@@ -194,7 +194,7 @@ pub(super) async fn sleep_commit(
         )
         .await;
     }
-    home_after_nursing(&state, &user, &headers, &child, Some("Wake-up logged.")).await
+    home_after_nursing(&state, &user, &headers, &child, Some("Đã ghi giờ dậy.")).await
 }
 
 #[derive(Deserialize, Default)]
@@ -265,13 +265,13 @@ pub(super) async fn nursing_save(
         Err(message) => return timer_bad_request(&message),
     };
     if started_at < earliest {
-        return timer_bad_request("Nursing time cannot be before the birth date.");
+        return timer_bad_request("Giờ bú không được trước ngày sinh.");
     }
     if started_at > now + 300 {
-        return timer_bad_request("Nursing start time cannot be in the future.");
+        return timer_bad_request("Giờ bắt đầu bú không được ở tương lai.");
     }
     if ended_at > now + 300 {
-        return timer_bad_request("Nursing time cannot be in the future.");
+        return timer_bad_request("Giờ bú không được ở tương lai.");
     }
     let note = match clean_note(form.note.as_deref()) {
         Ok(note) => note,
@@ -299,7 +299,7 @@ pub(super) async fn nursing_save(
             &user,
             &headers,
             &child,
-            Some("That nursing session was empty, so it was not saved."),
+            Some("Buổi bú trống nên không được lưu."),
         )
         .await;
     }
@@ -307,7 +307,7 @@ pub(super) async fn nursing_save(
     let left_minutes = seconds_to_minutes(left_seconds);
     let right_minutes = seconds_to_minutes(right_seconds);
     if left_minutes > 600 || right_minutes > 600 {
-        return timer_bad_request("Nursing time must be 600 minutes or less per side.");
+        return timer_bad_request("Thời gian bú mỗi bên không quá 600 phút.");
     }
 
     let event = NewEvent {
@@ -345,7 +345,7 @@ pub(super) async fn nursing_save(
     if let Err(err) = db::delete_nursing_for_child(&conn, user.family_id, child.id).await {
         return AppError::from(err).into_response();
     }
-    home_after_nursing(&state, &user, &headers, &child, Some("Nursing logged.")).await
+    home_after_nursing(&state, &user, &headers, &child, Some("Đã ghi buổi bú.")).await
 }
 
 pub(super) async fn nursing_discard(
@@ -437,7 +437,7 @@ async fn timer_context(
     };
     match current_child_for(&conn, user, headers).await {
         Ok(Some(child)) => Ok((conn, child)),
-        Ok(None) => Err(timer_json_error("No child is selected.")),
+        Ok(None) => Err(timer_json_error("Chưa chọn bé.")),
         Err(err) => Err(err.into_response()),
     }
 }
@@ -534,7 +534,7 @@ fn timer_side(raw: Option<&str>, required: bool) -> Result<Option<String>, Respo
         "left" => Ok(Some("left".to_string())),
         "right" => Ok(Some("right".to_string())),
         "" if !required => Ok(None),
-        _ => Err(timer_json_error("Choose a valid side.")),
+        _ => Err(timer_json_error("Chọn bên hợp lệ.")),
     }
 }
 
@@ -579,7 +579,7 @@ pub(super) async fn sleep_start(
         "sleep start time",
         now,
         earliest,
-        "Sleep time cannot be before the birth date.",
+        "Giờ ngủ không được trước ngày sinh.",
     ) {
         Ok(value) => value.unwrap_or(now),
         Err(response) => return response,
@@ -634,21 +634,21 @@ pub(super) async fn sleep_wake(
                 )
                 .await;
             }
-            "Wake-up logged.".to_string()
+            "Đã ghi giờ dậy.".to_string()
         }
         Ok(db::SleepWakeOutcome::Discarded) => {
             if let Some(event) = &before {
                 push::cancel_for_event(&state.db, user.family_id, event.id, "sleep timer discarded").await;
             }
-            "That was a double-tap, so the sleep was not saved.".to_string()
+            "Đó là chạm đúp nên giấc ngủ không được lưu.".to_string()
         }
         Ok(db::SleepWakeOutcome::TooLong) => {
-            return timer_json_error("A sleep longer than 24 hours looks wrong. Check the times.")
+            return timer_json_error("Giấc ngủ dài hơn 24 giờ có vẻ sai. Kiểm tra lại giờ.")
         }
         Ok(db::SleepWakeOutcome::EndedBeforeStart) => {
-            return timer_json_error("Wake-up time must be after the sleep start time.")
+            return timer_json_error("Giờ dậy phải sau giờ bắt đầu ngủ.")
         }
-        Ok(db::SleepWakeOutcome::None) => "Wake-up already logged.".to_string(),
+        Ok(db::SleepWakeOutcome::None) => "Đã ghi giờ dậy rồi.".to_string(),
         Err(err) => return AppError::from(err).into_response(),
     };
     timer_state_response(&conn, &user, &child, Some(toast)).await
@@ -691,7 +691,7 @@ pub(super) async fn nursing_timer_start(
         "nursing start time",
         now,
         earliest,
-        "Nursing time cannot be before the birth date.",
+        "Giờ bú không được trước ngày sinh.",
     ) {
         Ok(value) => value.unwrap_or(now),
         Err(response) => return response,
@@ -709,7 +709,7 @@ pub(super) async fn nursing_timer_start(
         "nursing side time",
         now,
         earliest,
-        "Nursing time cannot be before the birth date.",
+        "Giờ bú không được trước ngày sinh.",
     ) {
         Ok(value) => value,
         Err(response) => return response,
@@ -761,7 +761,7 @@ pub(super) async fn nursing_timer_side(
     };
     let side = match timer_side(form.side.as_deref(), true) {
         Ok(Some(side)) => side,
-        Ok(None) => return timer_json_error("Choose a valid side."),
+        Ok(None) => return timer_json_error("Chọn bên hợp lệ."),
         Err(response) => return response,
     };
     match db::toggle_nursing_side(&conn, user.family_id, child.id, &side, auth::now_ts()).await {
@@ -811,26 +811,26 @@ pub(super) async fn nursing_timer_save(
                 )
                 .await;
             }
-            "Nursing logged.".to_string()
+            "Đã ghi buổi bú.".to_string()
         }
         Ok(db::NursingFinishOutcome::Empty) => {
             if let Some(session) = &before {
                 cancel_nursing_started(&state, child.id, session.started_at, "nursing timer empty").await;
             }
-            "That nursing session was empty, so it was not saved.".to_string()
+            "Buổi bú trống nên không được lưu.".to_string()
         }
         Ok(db::NursingFinishOutcome::TooLong) => {
-            return timer_json_error("Nursing time must be 600 minutes or less per side.")
+            return timer_json_error("Thời gian bú mỗi bên không quá 600 phút.")
         }
         Ok(db::NursingFinishOutcome::SpanTooLong) => {
             return timer_json_error(
-                "A nursing session longer than 24 hours looks wrong. Check the times.",
+                "Buổi bú dài hơn 24 giờ có vẻ sai. Kiểm tra lại giờ.",
             )
         }
         Ok(db::NursingFinishOutcome::EndedBeforeStart) => {
-            return timer_json_error("End time must be after the start time.")
+            return timer_json_error("Giờ kết thúc phải sau giờ bắt đầu.")
         }
-        Ok(db::NursingFinishOutcome::None) => "Nursing session already saved.".to_string(),
+        Ok(db::NursingFinishOutcome::None) => "Buổi bú đã được lưu rồi.".to_string(),
         Err(err) => return AppError::from(err).into_response(),
     };
     timer_state_response(&conn, &user, &child, Some(toast)).await
@@ -854,7 +854,7 @@ pub(super) async fn nursing_timer_discard(
             if let Some(session) = &before {
                 cancel_nursing_started(&state, child.id, session.started_at, "nursing timer discarded").await;
             }
-            Some("Nursing discarded.".to_string())
+            Some("Đã bỏ buổi bú.".to_string())
         }
         Ok(false) => None,
         Err(err) => return AppError::from(err).into_response(),
@@ -869,13 +869,13 @@ mod tests {
     #[test]
     fn nursing_span_rejects_end_before_start() {
         let err = validate_nursing_span(100, 99).unwrap_err();
-        assert!(err.contains("after the start time"));
+        assert!(err.contains("sau giờ bắt đầu"));
     }
 
     #[test]
     fn nursing_span_rejects_zero_length_session() {
         let err = validate_nursing_span(100, 100).unwrap_err();
-        assert!(err.contains("after the start time"));
+        assert!(err.contains("sau giờ bắt đầu"));
     }
 
     #[test]
@@ -883,7 +883,7 @@ mod tests {
         let start = 1_700_000_000;
         let end = start + 24 * 3600 + 1;
         let err = validate_nursing_span(start, end).unwrap_err();
-        assert!(err.contains("24 hours"));
+        assert!(err.contains("24 giờ"));
     }
 
     #[test]

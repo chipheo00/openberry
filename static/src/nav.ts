@@ -18,11 +18,11 @@ const TAB_PATHS: Record<string, string> = {
   "/settings": "settings"
 };
 const TAB_TITLES: Record<string, string> = {
-  home: "Today",
-  reports: "Reports",
-  insights: "Insights",
-  notifications: "Notifications",
-  settings: "Settings"
+  home: "Hôm nay",
+  reports: "Báo cáo",
+  insights: "Phân tích",
+  notifications: "Thông báo",
+  settings: "Cài đặt"
 };
 const NAV_CACHE_TTL = 30000;
 const NAV_REVALIDATE_AFTER = 5000;
@@ -224,7 +224,7 @@ const navigateTo = (target: string, push: boolean, force: boolean): boolean => {
       if (seq !== navSeq || navRedirecting) return;
       setNavLoading(false);
       renderContent(navErrorHtml(key), false);
-      showToast("Couldn't load that page. Check your connection and try again.");
+      showToast("Không tải được trang. Kiểm tra kết nối và thử lại.");
     });
   return true;
 }

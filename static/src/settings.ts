@@ -97,7 +97,7 @@ export const markSettingsClean = (): void => {
   if (button) {
     button.hidden = true;
     button.disabled = false;
-    button.textContent = "Save changes";
+    button.textContent = "Lưu thay đổi";
   }
 }
 
@@ -110,7 +110,7 @@ const markSettingsDirty = (target: EventTarget | null): void => {
   if (button) {
     button.hidden = false;
     button.disabled = false;
-    button.textContent = "Save changes";
+    button.textContent = "Lưu thay đổi";
   }
 }
 

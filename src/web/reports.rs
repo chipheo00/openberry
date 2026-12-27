@@ -72,32 +72,32 @@ fn build_summary_text(
 
     let mut totals: Vec<String> = Vec::new();
     if tracking.sleep {
-        totals.push(format!("😴 Sleep: {} ({})", summary.sleep, summary.sleep_hint));
+        totals.push(format!("😴 Ngủ: {} ({})", summary.sleep, summary.sleep_hint));
     }
     if tracking.feeds {
-        totals.push(format!("🍼 Feeds: {} ({})", summary.feeds, summary.feeds_hint));
+        totals.push(format!("🍼 Bú: {} ({})", summary.feeds, summary.feeds_hint));
     }
     if tracking.diaper {
-        totals.push(format!("🧷 Diapers: {} ({})", summary.diapers, summary.diapers_hint));
+        totals.push(format!("🧷 Tã: {} ({})", summary.diapers, summary.diapers_hint));
     }
     if tracking.pumping {
         totals.push(format!(
-            "🥛 Pumping: {} ({})",
+            "🥛 Hút sữa: {} ({})",
             summary.pumping, summary.pumping_hint
         ));
     }
     if tracking.solids {
-        totals.push(format!("🥣 Solids: {} ({})", summary.solids, summary.solids_hint));
+        totals.push(format!("🥣 Ăn dặm: {} ({})", summary.solids, summary.solids_hint));
     }
     if tracking.medicine {
         totals.push(format!(
-            "💊 Medicine: {} ({})",
+            "💊 Thuốc: {} ({})",
             summary.medicines, summary.medicines_hint
         ));
     }
     if tracking.temperature {
         totals.push(format!(
-            "🌡️ Temperature: {} ({})",
+            "🌡️ Nhiệt độ: {} ({})",
             summary.temperature, summary.temperature_hint
         ));
     }
@@ -108,18 +108,18 @@ fn build_summary_text(
 
     if !day_events_asc.is_empty() {
         lines.push(String::new());
-        lines.push("📋 Logs:".to_string());
+        lines.push("📋 Nhật ký:".to_string());
         for event in day_events_asc {
             let view = event_view(event, offset, now, metric);
             let mut line = format!("- {}  {}  {}", view.when_label, view.title, view.summary);
             if !view.note.is_empty() {
-                line.push_str(&format!(" — Note: {}", view.note));
+                line.push_str(&format!(" — Ghi chú: {}", view.note));
             }
             lines.push(line);
         }
     } else {
         lines.push(String::new());
-        lines.push("No logs for this day.".to_string());
+        lines.push("Không có bản ghi nào trong ngày.".to_string());
     }
 
     lines.join("\n")
@@ -670,16 +670,16 @@ async fn render_export_json(
 mod tests {
     use super::{build_summary_text, export_events_json, export_filename, query_matches};
     use crate::db::Event;
-    use crate::domain::{events_csv, filter_tracked_events, TodaySummary, TrackingFlags};
+    use crate::domain::{events_csv, filter_tracked_events, TrackingFlags};
     use chrono::NaiveDate;
 
     #[test]
     fn query_matches_is_case_insensitive_and_ignores_blank_queries() {
-        assert!(query_matches("", &["Bottle", "4 oz"]));
-        assert!(query_matches("   ", &["Bottle", "4 oz"]));
-        assert!(query_matches("BOTTLE", &["Bottle", "4 oz"]));
-        assert!(query_matches(" rash ", &["Diaper", "Rash cream"]));
-        assert!(!query_matches("tylenol", &["Bottle", "4 oz"]));
+        assert!(query_matches("", &["Bú bình", "4 oz"]));
+        assert!(query_matches("   ", &["Bú bình", "4 oz"]));
+        assert!(query_matches("BÌNH", &["Bú bình", "4 oz"]));
+        assert!(query_matches(" RASH ", &["Tã", "Rash cream"]));
+        assert!(!query_matches("tylenol", &["Bú bình", "4 oz"]));
     }
 
     #[test]
@@ -873,14 +873,14 @@ mod tests {
         // summary comes from domain::today_summary(), which includes longest/last in the hint
         let summary = crate::domain::today_summary(&events, day_start, day_end, day_end, true);
         let text = build_summary_text("Berry", date, &tracking, &summary, &events, 0, day_end, true);
-        assert!(text.contains("😴 Sleep: 2h ("));
-        assert!(text.contains("2 sleeps"));
-        assert!(text.contains("longest 1h"));
+        assert!(text.contains("😴 Ngủ: 2g ("));
+        assert!(text.contains("2 giấc"));
+        assert!(text.contains("dài nhất 1g"));
 
         let empty: Vec<Event> = vec![];
         let none_summary = crate::domain::today_summary(&empty, day_start, day_end, day_end, true);
         let no_sleep = build_summary_text("Berry", date, &tracking, &none_summary, &empty, 0, day_end, true);
-        assert!(no_sleep.contains("😴 Sleep: 0m (no sleeps yet)"));
+        assert!(no_sleep.contains("😴 Ngủ: 0p (chưa có giấc nào)"));
         assert!(!no_sleep.contains("longest"));
     }
 }

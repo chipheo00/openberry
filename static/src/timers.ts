@@ -22,12 +22,8 @@ const clockString = (totalSeconds: number): string => {
 
 const formatClockTime = (ms: number): string => {
   const date = new Date(ms);
-  const hours = date.getHours();
-  const minutes = date.getMinutes();
-  const suffix = hours >= 12 ? "PM" : "AM";
-  let hour12 = hours % 12;
-  if (hour12 === 0) hour12 = 12;
-  return hour12 + ":" + pad(minutes) + " " + suffix;
+  // 24-hour clock: the Vietnamese convention.
+  return pad(date.getHours()) + ":" + pad(date.getMinutes());
 }
 
 // Timers are shared: the server owns the live state (an open sleep event
@@ -162,11 +158,11 @@ const syncSleepTile = (container: HTMLElement, childId: string): void => {
   setVisible(active, true);
   setVisible(timer, true);
   if (startedLabel) {
-    let startedText = "Started " + formatClockTime(state.startedAt);
+    let startedText = "Bắt đầu " + formatClockTime(state.startedAt);
     if (state.startedByName) startedText += " · by " + state.startedByName;
     startedLabel.textContent = startedText;
   }
-  if (actionLabel) actionLabel.textContent = state.endedAt ? "Save sleep" : "Wake up";
+  if (actionLabel) actionLabel.textContent = state.endedAt ? "Lưu giấc ngủ" : "Đã dậy";
   const endMs = state.endedAt || Date.now();
   if (timer) timer.textContent = clockString((Math.max(0, endMs - state.startedAt)) / 1000);
 }
@@ -188,15 +184,15 @@ const updateNursingTexts = (container: HTMLElement, state: NursingState): void =
       button.disabled = !!state.endedAt;
     }
     if (hint) {
-      if (state.endedAt) hint.textContent = "Session ended";
-      else if (state.activeSide === side) hint.textContent = "Tap to pause";
-      else if (state.activeSide === other) hint.textContent = "Switch to " + side;
-      else hint.textContent = "Resume " + side;
+      if (state.endedAt) hint.textContent = "Buổi bú đã kết thúc";
+      else if (state.activeSide === side) hint.textContent = "Chạm để tạm dừng";
+      else if (state.activeSide === other) hint.textContent = "Đổi sang " + (side === "left" ? "bên trái" : "bên phải");
+      else hint.textContent = "Tiếp tục " + (side === "left" ? "bên trái" : "bên phải");
     }
   });
   const summary = container.querySelector("[data-nursing-summary]");
   if (summary) {
-    let nursingStartedText = "Started " + formatClockTime(state.startedAt);
+    let nursingStartedText = "Bắt đầu " + formatClockTime(state.startedAt);
     if (state.startedByName) nursingStartedText += " · by " + state.startedByName;
     summary.textContent = nursingStartedText;
   }
@@ -456,9 +452,9 @@ const runTimerAction = (
     .catch((error: any) => {
       if (error && error.timerMessage) showToast(error.timerMessage);
       else if (navigator.onLine === false) {
-        showToast("You're offline. Timer changes need a connection, so nothing was changed.");
+        showToast("Bạn đang ngoại tuyến. Thao tác đồng hồ cần kết nối nên chưa có gì thay đổi.");
       } else {
-        showToast("Could not sync the timer. Check your connection and try again.");
+        showToast("Không đồng bộ được đồng hồ. Kiểm tra kết nối và thử lại.");
       }
       pollTimerState(true);
     })
@@ -503,7 +499,7 @@ const submitSleepLegacy = (childId: string): void => {
     if (nowMs - state.startedAt < 1000) {
       saveSleep(childId, null);
       syncHomeTimers();
-      showToast("That was a double-tap, so the sleep was not saved.");
+      showToast("Đó là chạm đúp nên giấc ngủ không được lưu.");
       return;
     }
     state.endedAt = nowMs;
@@ -523,7 +519,7 @@ const submitSleepLegacy = (childId: string): void => {
     })
     .catch((error: any) => {
       if (error && error.timerMessage) showToast(error.timerMessage);
-      else showToast("Could not save the sleep. Check your connection and try again.");
+      else showToast("Không lưu được giấc ngủ. Kiểm tra kết nối và thử lại.");
     })
     .then(() => {
       committingSleep[childId] = false;
@@ -600,7 +596,7 @@ const submitNursingLegacy = (childId: string): void => {
         })
         .catch(() => {});
     }
-    showToast("That nursing session was empty, so it was not saved.");
+    showToast("Buổi bú trống nên không được lưu.");
     return;
   }
   const finalState = state;
@@ -632,7 +628,7 @@ const submitNursingLegacy = (childId: string): void => {
     })
     .catch((error: any) => {
       if (error && error.timerMessage) showToast(error.timerMessage);
-      else showToast("Could not save nursing. Check your connection and try again.");
+      else showToast("Không lưu được buổi bú. Kiểm tra kết nối và thử lại.");
     })
     .then(() => {
       committingNursing[childId] = false;
@@ -650,7 +646,7 @@ const discardNursing = (childId: string): void => {
   }
   saveNursing(childId, null);
   syncHomeTimers();
-  showToast("Nursing discarded.");
+  showToast("Đã bỏ buổi bú.");
   if (state.legacy) {
     postTimerForm("/nursing/discard", {})
       .then((response) => {
@@ -708,7 +704,7 @@ document.addEventListener("submit", (event) => {
   }
   if (form.hasAttribute("data-nursing-discard-form")) {
     event.preventDefault();
-    if (window.confirm("Discard this nursing session?")) discardNursing(childId);
+    if (window.confirm("Bỏ buổi bú này?")) discardNursing(childId);
   }
 });
 

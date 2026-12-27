@@ -1,7 +1,7 @@
 {
-  "name": "OpenBerry - Baby Tracker",
+  "name": "OpenBerry - Theo dõi bé",
   "short_name": "OpenBerry",
-  "description": "Track sleep, feeds, diapers, growth and milestones, and share the log with other caregivers.",
+  "description": "Theo dõi giấc ngủ, cữ bú, tã, tăng trưởng và bước phát triển; chia sẻ nhật ký với người chăm khác.",
   "id": "/app",
   "start_url": "/app",
   "scope": "/",
@@ -9,23 +9,27 @@
   "orientation": "portrait-primary",
   "background_color": "#f6f2fc",
   "theme_color": "#241a38",
-  "categories": ["health", "lifestyle", "medical"],
+  "categories": [
+    "health",
+    "lifestyle",
+    "medical"
+  ],
   "shortcuts": [
     {
-      "name": "Log sleep",
-      "short_name": "Sleep",
+      "name": "Ghi giấc ngủ",
+      "short_name": "Ngủ",
       "description": "Log a past sleep",
       "url": "/app?action=sleep"
     },
     {
-      "name": "Log bottle",
-      "short_name": "Bottle",
+      "name": "Ghi bú bình",
+      "short_name": "Bú bình",
       "description": "Log a bottle feed",
       "url": "/app?action=bottle"
     },
     {
-      "name": "Log diaper",
-      "short_name": "Diaper",
+      "name": "Ghi thay tã",
+      "short_name": "Tã",
       "description": "Log a diaper change",
       "url": "/app?action=diaper"
     }
@@ -55,5 +59,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "lang": "vi"
 }

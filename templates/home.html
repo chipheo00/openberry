@@ -9,20 +9,20 @@
     <div class="empty-art" aria-hidden="true">
       <svg viewBox="0 0 32 32"><use href="/static/icons.svg#i-logo"></use></svg>
     </div>
-    <h1>Add your child</h1>
-    <p class="page-sub">We need a name and a birth date. Once you've logged a few sleeps, SweetSpot estimates nap times from them.</p>
+    <h1>Thêm bé</h1>
+    <p class="page-sub">Cần tên và ngày sinh của bé. Ghi vài giấc ngủ, SweetSpot sẽ ước lượng giờ ngủ trưa từ đó.</p>
     {% if child_error %}<div class="alert alert-error" role="alert">{{ child_error }}</div>{% endif %}
     <form class="card form-card child-form" method="post" action="/children">
       <input type="hidden" name="next" value="/app">
-      <label>Child's name
-        <input type="text" name="name" required maxlength="40" placeholder="e.g. Berry" autocomplete="off" autofocus>
+      <label>Tên bé
+        <input type="text" name="name" required maxlength="40" placeholder="VD: Bơ" autocomplete="off" autofocus>
       </label>
-      <label>Birth date
+      <label>Ngày sinh
         <input type="date" name="birth_date" required max="{{ today_date }}">
       </label>
-      <button type="submit" class="btn btn-primary btn-block">Add child</button>
+      <button type="submit" class="btn btn-primary btn-block">Thêm bé</button>
     </form>
-    <p class="fine">You can add more children and invite caregivers later in <a href="/settings">Settings</a>.</p>
+    <p class="fine">Bạn có thể thêm bé và mời người chăm khác trong <a href="/settings">Cài đặt</a>.</p>
   </section>
 {% endif %}
 {% endblock %}

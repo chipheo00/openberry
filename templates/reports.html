@@ -4,8 +4,8 @@
 {% if selected_child and reports %}
 <div class="page-head">
   <div>
-    <span class="eyebrow">Reports</span>
-    <h1>Day timeline</h1>
+    <span class="eyebrow">Báo cáo</span>
+    <h1>Dòng thời gian trong ngày</h1>
     <p class="page-sub">{{ selected_child.name }} · {{ reports.age_label }}</p>
   </div>
   <div class="date-nav">
@@ -17,32 +17,32 @@
     <a class="icon-btn" href="/reports?date={{ reports.next_date }}" aria-label="Next day">›</a>
     {% endif %}
     <form class="date-jump" method="get" action="/reports" aria-label="Jump to date">
-      <label class="sr-only" for="reports-date">Jump to date</label>
+      <label class="sr-only" for="reports-date">Đến ngày</label>
       <input id="reports-date" class="date-input" type="date" name="date" value="{{ reports.date_value }}" max="{{ today_date }}">
       <button type="submit" class="btn btn-secondary btn-small">Go</button>
     </form>
   </div>
   <details class="export-details">
-    <summary class="btn btn-secondary btn-small">Export &amp; share</summary>
+    <summary class="btn btn-secondary btn-small">Xuất &amp; chia sẻ</summary>
     <div class="export-actions">
-      <button type="button" class="btn btn-secondary btn-small" data-copy="#report-summary-text" data-copy-message="Day summary copied.">Copy summary</button>
-      <a class="btn btn-secondary btn-small" href="/export.csv?date={{ reports.date_value }}" download>Export day CSV</a>
-      <a class="btn btn-secondary btn-small" href="/export.json?date={{ reports.date_value }}" download>Day JSON</a>
-      <a class="btn btn-secondary btn-small" href="/export.csv" download>All logs CSV</a>
-      <a class="btn btn-secondary btn-small" href="/export.json" download>All logs JSON</a>
+      <button type="button" class="btn btn-secondary btn-small" data-copy="#report-summary-text" data-copy-message="Day summary copied.">Sao chép tóm tắt</button>
+      <a class="btn btn-secondary btn-small" href="/export.csv?date={{ reports.date_value }}" download>Xuất CSV ngày</a>
+      <a class="btn btn-secondary btn-small" href="/export.json?date={{ reports.date_value }}" download>JSON ngày</a>
+      <a class="btn btn-secondary btn-small" href="/export.csv" download>CSV toàn bộ nhật ký</a>
+      <a class="btn btn-secondary btn-small" href="/export.json" download>JSON toàn bộ nhật ký</a>
     </div>
   </details>
   <textarea id="report-summary-text" hidden readonly>{{ reports.summary_text }}</textarea>
 </div>
 {% if not reports.is_today %}
-<div class="day-links"><a href="/reports" class="text-link">Jump to today</a></div>
+<div class="day-links"><a href="/reports" class="text-link">Về hôm nay</a></div>
 {% endif %}
 
 {% if reports.tracking.sleep or reports.tracking.feeds or reports.tracking.diaper or reports.tracking.pumping or reports.tracking.solids or reports.tracking.medicine or reports.tracking.temperature %}
-<section class="summary-grid" aria-label="Day totals">
+<section class="summary-grid" aria-label="Tổng trong ngày">
   {% if reports.tracking.sleep %}
   <div class="summary-card" id="sleep-summary">
-    <span class="today-label">Sleep</span>
+    <span class="today-label">Ngủ</span>
     <strong>{{ reports.summary.sleep }}</strong>
     <small>{{ reports.summary.sleep_hint }}</small>
     {% if reports.sleep_goal_line %}<small class="sleep-goal-line">{{ reports.sleep_goal_line }}</small>{% endif %}
@@ -50,42 +50,42 @@
   {% endif %}
   {% if reports.tracking.feeds %}
   <div class="summary-card">
-    <span class="today-label">Feeds</span>
+    <span class="today-label">Bú</span>
     <strong>{{ reports.summary.feeds }}</strong>
     <small>{{ reports.summary.feeds_hint }}</small>
   </div>
   {% endif %}
   {% if reports.tracking.diaper %}
   <div class="summary-card">
-    <span class="today-label">Diapers</span>
+    <span class="today-label">Tã</span>
     <strong>{{ reports.summary.diapers }}</strong>
     <small>{{ reports.summary.diapers_hint }}</small>
   </div>
   {% endif %}
   {% if reports.tracking.pumping %}
   <div class="summary-card">
-    <span class="today-label">Pumping</span>
+    <span class="today-label">Hút sữa</span>
     <strong>{{ reports.summary.pumping }}</strong>
     <small>{{ reports.summary.pumping_hint }}</small>
   </div>
   {% endif %}
   {% if reports.tracking.solids %}
   <div class="summary-card">
-    <span class="today-label">Solids</span>
+    <span class="today-label">Ăn dặm</span>
     <strong>{{ reports.summary.solids }}</strong>
     <small>{{ reports.summary.solids_hint }}</small>
   </div>
   {% endif %}
   {% if reports.tracking.medicine %}
   <div class="summary-card">
-    <span class="today-label">Medicine</span>
+    <span class="today-label">Thuốc</span>
     <strong>{{ reports.summary.medicines }}</strong>
     <small>{{ reports.summary.medicines_hint }}</small>
   </div>
   {% endif %}
   {% if reports.tracking.temperature %}
   <div class="summary-card">
-    <span class="today-label">Temp</span>
+    <span class="today-label">Nhiệt</span>
     <strong>{{ reports.summary.temperature }}</strong>
     <small>{{ reports.summary.temperature_hint }}</small>
   </div>
@@ -95,7 +95,7 @@
 
 <section class="card timeline-card">
   <div class="card-head">
-    <h2>24-hour timeline</h2>
+    <h2>Dòng thời gian 24 giờ</h2>
     <span class="legend">
       {% if reports.tracking.sleep %}<i class="dot dot-sleep"></i>Sleep {% endif %}
       {% if reports.tracking.feeds or reports.tracking.solids %}<i class="dot dot-nursing"></i>Feeds {% endif %}
@@ -129,9 +129,9 @@
     </div>
   </div>
   {% elif not reports.tracking.any %}
-  <p class="empty-note">All trackers are turned off. Choose what you want to log in <a href="/settings">Settings</a>.</p>
+  <p class="empty-note">Tất cả theo dõi đang tắt. Chọn thứ muốn ghi trong <a href="/settings">Cài đặt</a>.</p>
   {% else %}
-  <p class="empty-note">No logs on this day yet. Pick another day or add a log from Today.</p>
+  <p class="empty-note">Chưa có bản ghi trong ngày này. Chọn ngày khác hoặc thêm từ Hôm nay.</p>
   {% endif %}
 </section>
 
@@ -139,7 +139,7 @@
   {% if reports.tracking.sleep %}
   <section class="card week-card">
     <div class="card-head">
-      <h2>Sleep this week</h2>
+      <h2>Ngủ tuần này</h2>
       <span>{{ reports.week_sleep_total }} total · {{ reports.week_sleep_avg }} avg/day</span>
     </div>
     <div class="bars">
@@ -169,8 +169,8 @@
   {% elif reports.tracking.feeds or reports.tracking.diaper or reports.tracking.pumping or reports.tracking.solids or reports.tracking.medicine %}
   <section class="card week-card">
     <div class="card-head">
-      <h2>This week</h2>
-      <span>Last 7 days</span>
+      <h2>Tuần này</h2>
+      <span>7 ngày gần nhất</span>
     </div>
     <p class="week-totals week-totals-standalone">
       {% if reports.tracking.feeds %}<span>{{ reports.week_feeds_total }} feed{{ "s" if reports.week_feeds_total != 1 else "" }}</span>{% if reports.tracking.nursing %}<span aria-hidden="true">·</span><span>{{ reports.week_nursing_total }} nursed</span>{% endif %}{% if reports.tracking.bottle %}<span aria-hidden="true">·</span><span>{{ reports.week_bottle_total }} bottled</span>{% endif %}{% endif %}
@@ -184,15 +184,15 @@
 
   <section class="card logs-card">
     <div class="card-head">
-      <h2>Logs</h2>
+      <h2>Nhật ký</h2>
       <span>{% if reports.query %}{{ reports.logs|length }} of {{ reports.total_logs }} entries{% else %}{{ reports.logs|length }} entries{% endif %}</span>
     </div>
     <form class="log-search" method="get" action="/reports">
       <input type="hidden" name="date" value="{{ reports.date_value }}">
-      <label class="sr-only" for="log-search">Search logs</label>
+      <label class="sr-only" for="log-search">Tìm nhật ký</label>
       <input id="log-search" type="search" name="q" value="{{ reports.query }}" maxlength="100" placeholder="Search notes, foods, medicine, caregiver...">
-      <button type="submit" class="btn btn-small btn-secondary">Search</button>
-      {% if reports.query %}<a class="btn btn-small btn-ghost" href="/reports?date={{ reports.date_value }}">Clear</a>{% endif %}
+      <button type="submit" class="btn btn-small btn-secondary">Tìm</button>
+      {% if reports.query %}<a class="btn btn-small btn-ghost" href="/reports?date={{ reports.date_value }}">Xoá</a>{% endif %}
     </form>
     {% if reports.logs %}
     <ul class="log-list">
@@ -208,30 +208,30 @@
         <div class="log-actions">
           <button type="button" class="icon-btn" hx-get="/events/{{ event.id }}/edit?next=/reports%3Fdate%3D{{ reports.date_value }}" hx-target="#edit-dialog" hx-swap="innerHTML" aria-label="Edit {{ event.title }} log"><svg><use href="/static/icons.svg#i-edit"></use></svg></button>
           <form method="post" action="/events/{{ event.id }}/delete?mode=reports&date={{ reports.date_value }}" hx-post="/events/{{ event.id }}/delete?mode=reports&date={{ reports.date_value }}" hx-confirm="Delete this log?" hx-target="closest .log-row" hx-swap="outerHTML">
-            <button type="submit" class="icon-btn" aria-label="Delete {{ event.title }} log"><svg><use href="/static/icons.svg#i-trash"></use></svg></button>
+            <button type="submit" class="icon-btn" aria-label="Xoá bản ghi {{ event.title }}"><svg><use href="/static/icons.svg#i-trash"></use></svg></button>
           </form>
         </div>
       </li>
       {% endfor %}
     </ul>
     {% elif reports.query %}
-    <p class="empty-note">No logs match your search on this day.</p>
+    <p class="empty-note">Không có bản ghi khớp với tìm kiếm trong ngày này.</p>
     {% else %}
-    <p class="empty-note">No logs for this day.</p>
+    <p class="empty-note">Không có bản ghi trong ngày này.</p>
     {% endif %}
   </section>
 </div>
 {% elif selected_child %}
 <div class="empty-card card">
-  <h2>Couldn't load this day</h2>
-  <p>Try refreshing the page.</p>
+  <h2>Không tải được ngày này</h2>
+  <p>Thử tải lại trang.</p>
 </div>
 {% else %}
 <div class="empty-card card">
-  <span class="eyebrow">No child profile yet</span>
-  <h2>Add a child to see reports</h2>
-  <p>Once you log a sleep or a feed, the day timeline and weekly sleep chart appear here.</p>
-  <a class="btn btn-primary" href="/app">Add a child</a>
+  <span class="eyebrow">Chưa có hồ sơ bé</span>
+  <h2>Thêm bé để xem báo cáo</h2>
+  <p>Ghi một giấc ngủ hoặc cữ bú, dòng thời gian và biểu đồ tuần sẽ hiện ở đây.</p>
+  <a class="btn btn-primary" href="/app">Thêm bé</a>
 </div>
 {% endif %}
 {% endblock %}

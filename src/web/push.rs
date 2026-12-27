@@ -63,12 +63,12 @@ pub(super) fn device_id_from_headers(headers: &HeaderMap) -> Option<String> {
 
 fn action_label(action: &str) -> &'static str {
     match action {
-        ACTION_STARTED => "Started",
-        ACTION_FINISHED => "Finished / woke",
-        ACTION_CREATED => "Logged",
-        ACTION_UPDATED => "Edited",
-        ACTION_DELETED => "Deleted",
-        _ => "Updated",
+        ACTION_STARTED => "Bắt đầu",
+        ACTION_FINISHED => "Kết thúc / dậy",
+        ACTION_CREATED => "Đã ghi",
+        ACTION_UPDATED => "Đã sửa",
+        ACTION_DELETED => "Đã xoá",
+        _ => "Đã cập nhật",
     }
 }
 
@@ -225,7 +225,7 @@ async fn render_notifications_page(
         })
         .collect::<Vec<_>>();
     let ctx = context! {
-        title => "Notifications",
+        title => "Thông báo",
         active_nav => "notifications",
         user => Serde(user),
         children => Serde(children.clone()),
@@ -340,7 +340,7 @@ fn clean_label(raw: Option<&str>, headers: &HeaderMap) -> String {
     let cleaned: String = text.chars().take(80).collect();
     let cleaned = cleaned.split_whitespace().collect::<Vec<_>>().join(" ");
     if cleaned.is_empty() {
-        "This device".into()
+        "Thiết bị này".into()
     } else {
         cleaned
     }
@@ -364,7 +364,7 @@ fn guess_device_label(headers: &HeaderMap) -> String {
     } else if ua.contains("Linux") {
         "Linux"
     } else {
-        "This device"
+        "Thiết bị này"
     };
     let browser = if ua.contains("Edg/") {
         "Edge"
@@ -391,7 +391,7 @@ pub(super) async fn current_subscription(
     Query(query): Query<CurrentQuery>,
 ) -> Response {
     let Some(device_id) = resolve_device_id(query.device_id.as_deref(), &headers) else {
-        return json_error(StatusCode::BAD_REQUEST, "Missing device ID.");
+        return json_error(StatusCode::BAD_REQUEST, "Thiếu ID thiết bị.");
     };
     let conn = match state.db.conn() {
         Ok(conn) => conn,
@@ -399,7 +399,7 @@ pub(super) async fn current_subscription(
     };
     match push::get_subscription_by_user_device(&conn, user.id, &device_id).await {
         Ok(Some(subscription)) => json_ok(subscription),
-        Ok(None) => json_error(StatusCode::NOT_FOUND, "No subscription on this device."),
+        Ok(None) => json_error(StatusCode::NOT_FOUND, "Thiết bị này chưa đăng ký thông báo."),
         Err(err) => json_error(StatusCode::INTERNAL_SERVER_ERROR, &err),
     }
 }
@@ -413,30 +413,30 @@ pub(super) async fn subscribe(
     if state.push.is_none() {
         return json_error(
             StatusCode::SERVICE_UNAVAILABLE,
-            "Push notifications are not configured on this server.",
+            "Server chưa cấu hình thông báo đẩy.",
         );
     }
     let Some(device_id) = resolve_device_id(body.device_id.as_deref(), &headers) else {
-        return json_error(StatusCode::BAD_REQUEST, "Missing device ID.");
+        return json_error(StatusCode::BAD_REQUEST, "Thiếu ID thiết bị.");
     };
     if body.endpoint.len() > 2000 {
-        return json_error(StatusCode::BAD_REQUEST, "Invalid push endpoint.");
+        return json_error(StatusCode::BAD_REQUEST, "Endpoint push không hợp lệ.");
     }
     let endpoint = match url::Url::parse(&body.endpoint) {
         Ok(url) if url.scheme() == "https" && url.host().is_some() => body.endpoint.clone(),
-        _ => return json_error(StatusCode::BAD_REQUEST, "Invalid push endpoint."),
+        _ => return json_error(StatusCode::BAD_REQUEST, "Endpoint push không hợp lệ."),
     };
     let Some(p256dh) = decode_key(&body.keys.p256dh) else {
-        return json_error(StatusCode::BAD_REQUEST, "Invalid p256dh key.");
+        return json_error(StatusCode::BAD_REQUEST, "Khóa p256dh không hợp lệ.");
     };
     if p256dh.len() != 65 || p256dh.first() != Some(&4) {
-        return json_error(StatusCode::BAD_REQUEST, "Invalid p256dh key.");
+        return json_error(StatusCode::BAD_REQUEST, "Khóa p256dh không hợp lệ.");
     }
     let Some(auth_secret) = decode_key(&body.keys.auth) else {
-        return json_error(StatusCode::BAD_REQUEST, "Invalid auth key.");
+        return json_error(StatusCode::BAD_REQUEST, "Khóa auth không hợp lệ.");
     };
     if !(16..=64).contains(&auth_secret.len()) {
-        return json_error(StatusCode::BAD_REQUEST, "Invalid auth key.");
+        return json_error(StatusCode::BAD_REQUEST, "Khóa auth không hợp lệ.");
     }
     let tz_offset = body
         .tz_offset_minutes
@@ -481,27 +481,27 @@ pub(super) async fn update_preferences(
     Json(body): Json<PreferencesRequest>,
 ) -> Response {
     let Some(device_id) = resolve_device_id(body.device_id.as_deref(), &headers) else {
-        return json_error(StatusCode::BAD_REQUEST, "Missing device ID.");
+        return json_error(StatusCode::BAD_REQUEST, "Thiếu ID thiết bị.");
     };
     if !matches!(body.detail_level.as_str(), "minimal" | "standard" | "detailed")
         || !matches!(body.time_style.as_str(), "relative" | "clock")
         || !matches!(body.badge_mode.as_str(), "off" | "one" | "count")
         || !matches!(body.quiet_mode.as_str(), "defer" | "drop")
     {
-        return json_error(StatusCode::BAD_REQUEST, "Invalid notification preference.");
+        return json_error(StatusCode::BAD_REQUEST, "Tuỳ chọn thông báo không hợp lệ.");
     }
     let quiet_start = match body.quiet_start.as_deref().map(str::trim) {
         None | Some("") => None,
         Some(value) => match parse_hhmm(value) {
             Some(minutes) => Some(minutes),
-            None => return json_error(StatusCode::BAD_REQUEST, "Invalid quiet-hours start."),
+            None => return json_error(StatusCode::BAD_REQUEST, "Giờ bắt đầu im lặng không hợp lệ."),
         },
     };
     let quiet_end = match body.quiet_end.as_deref().map(str::trim) {
         None | Some("") => None,
         Some(value) => match parse_hhmm(value) {
             Some(minutes) => Some(minutes),
-            None => return json_error(StatusCode::BAD_REQUEST, "Invalid quiet-hours end."),
+            None => return json_error(StatusCode::BAD_REQUEST, "Giờ kết thúc im lặng không hợp lệ."),
         },
     };
 
@@ -513,7 +513,7 @@ pub(super) async fn update_preferences(
         Ok(current) => current,
         Err(err) => return json_error(StatusCode::INTERNAL_SERVER_ERROR, &err),
     }) else {
-        return json_error(StatusCode::NOT_FOUND, "Enable notifications on this device first.");
+        return json_error(StatusCode::NOT_FOUND, "Bật thông báo trên thiết bị này trước.");
     };
 
     let children = match db::list_children(&conn, user.family_id).await {
@@ -523,7 +523,7 @@ pub(super) async fn update_preferences(
     let valid_child_ids: std::collections::BTreeSet<i64> =
         children.iter().map(|child| child.id).collect();
     if body.child_ids.iter().any(|id| !valid_child_ids.contains(id)) {
-        return json_error(StatusCode::BAD_REQUEST, "Unknown child in notification scope.");
+        return json_error(StatusCode::BAD_REQUEST, "Bé không xác định trong phạm vi thông báo.");
     }
 
     let mut rule_map: std::collections::BTreeMap<(String, String), PushRule> =
@@ -543,10 +543,10 @@ pub(super) async fn update_preferences(
     }
     for rule in &body.rules {
         if !push::valid_rule_kind(&rule.kind) || !push::valid_rule_action(&rule.action) {
-            return json_error(StatusCode::BAD_REQUEST, "Unknown notification rule.");
+            return json_error(StatusCode::BAD_REQUEST, "Quy tắc thông báo không xác định.");
         }
         if !(0..=10_080).contains(&rule.delay_minutes) {
-            return json_error(StatusCode::BAD_REQUEST, "Notification delay must be 0–10080 minutes.");
+            return json_error(StatusCode::BAD_REQUEST, "Độ trễ thông báo từ 0–10080 phút.");
         }
         rule_map.insert(
             (rule.kind.clone(), rule.action.clone()),
@@ -596,7 +596,7 @@ pub(super) async fn heartbeat(
     Json(body): Json<DeviceRequest>,
 ) -> Response {
     let Some(device_id) = resolve_device_id(body.device_id.as_deref(), &headers) else {
-        return json_error(StatusCode::BAD_REQUEST, "Missing device ID.");
+        return json_error(StatusCode::BAD_REQUEST, "Thiếu ID thiết bị.");
     };
     let conn = match state.db.conn() {
         Ok(conn) => conn,
@@ -614,7 +614,7 @@ pub(super) async fn heartbeat(
             }
             return json_ok(serde_json::json!({ "ok": true }));
         }
-        return json_error(StatusCode::NOT_FOUND, "No subscription on this device.");
+        return json_error(StatusCode::NOT_FOUND, "Thiết bị này chưa đăng ký thông báo.");
     };
     let tz = body
         .tz_offset_minutes
@@ -640,7 +640,7 @@ pub(super) async fn delete_current(
     Query(query): Query<CurrentQuery>,
 ) -> Response {
     let Some(device_id) = resolve_device_id(query.device_id.as_deref(), &headers) else {
-        return json_error(StatusCode::BAD_REQUEST, "Missing device ID.");
+        return json_error(StatusCode::BAD_REQUEST, "Thiếu ID thiết bị.");
     };
     let conn = match state.db.conn() {
         Ok(conn) => conn,
@@ -674,7 +674,7 @@ pub(super) async fn delete_by_id(
         return json_ok(serde_json::json!({ "ok": true }));
     };
     if subscription.user_id != user.id {
-        return json_error(StatusCode::NOT_FOUND, "Subscription not found.");
+        return json_error(StatusCode::NOT_FOUND, "Không tìm thấy đăng ký.");
     }
     match push::delete_subscription(&conn, id).await {
         Ok(()) => json_ok(serde_json::json!({ "ok": true })),
@@ -689,7 +689,7 @@ pub(super) async fn apply_to_my_devices(
     Json(body): Json<DeviceRequest>,
 ) -> Response {
     let Some(device_id) = resolve_device_id(body.device_id.as_deref(), &headers) else {
-        return json_error(StatusCode::BAD_REQUEST, "Missing device ID.");
+        return json_error(StatusCode::BAD_REQUEST, "Thiếu ID thiết bị.");
     };
     let conn = match state.db.conn() {
         Ok(conn) => conn,
@@ -699,7 +699,7 @@ pub(super) async fn apply_to_my_devices(
         Ok(current) => current,
         Err(err) => return json_error(StatusCode::INTERNAL_SERVER_ERROR, &err),
     }) else {
-        return json_error(StatusCode::NOT_FOUND, "No subscription on this device.");
+        return json_error(StatusCode::NOT_FOUND, "Thiết bị này chưa đăng ký thông báo.");
     };
     match push::apply_preferences_to_my_devices(&conn, &current).await {
         Ok(count) => json_ok(serde_json::json!({ "ok": true, "updated": count })),
@@ -716,11 +716,11 @@ pub(super) async fn test_notification(
     if state.push.is_none() {
         return json_error(
             StatusCode::SERVICE_UNAVAILABLE,
-            "Push notifications are not configured on this server.",
+            "Server chưa cấu hình thông báo đẩy.",
         );
     }
     let Some(device_id) = resolve_device_id(body.device_id.as_deref(), &headers) else {
-        return json_error(StatusCode::BAD_REQUEST, "Missing device ID.");
+        return json_error(StatusCode::BAD_REQUEST, "Thiếu ID thiết bị.");
     };
     let conn = match state.db.conn() {
         Ok(conn) => conn,
@@ -730,7 +730,7 @@ pub(super) async fn test_notification(
         Ok(current) => current,
         Err(err) => return json_error(StatusCode::INTERNAL_SERVER_ERROR, &err),
     }) else {
-        return json_error(StatusCode::NOT_FOUND, "Enable notifications on this device first.");
+        return json_error(StatusCode::NOT_FOUND, "Bật thông báo trên thiết bị này trước.");
     };
     let delivery_id = match push::enqueue_test(&state.db, &current).await {
         Ok(id) => id,
@@ -753,7 +753,7 @@ pub(super) async fn test_notification(
             );
             return json_error(
                 StatusCode::INTERNAL_SERVER_ERROR,
-                "Test notification was queued but could not be sent.",
+                "Thông báo thử đã xếp hàng nhưng không gửi được.",
             );
         }
     }
@@ -789,7 +789,7 @@ pub(super) async fn test_notification(
             );
             json_error(
                 StatusCode::INTERNAL_SERVER_ERROR,
-                "Test notification was queued but could not be sent.",
+                "Thông báo thử đã xếp hàng nhưng không gửi được.",
             )
         }
         Err(err) => {

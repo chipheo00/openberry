@@ -60,7 +60,7 @@ fn connection_views(grants: Vec<crate::oauth::GrantSummary>, now: i64) -> Vec<Co
         .map(|grant| {
             let scope_label = match grant.scope.as_str() {
                 "read write" => "Read + write".to_string(),
-                "write" => "Write".to_string(),
+                "write" => "Ghi".to_string(),
                 _ => "Read".to_string(),
             };
             let last_used = grant
@@ -86,16 +86,16 @@ fn tracking_option_views(user: &CurrentUser) -> Vec<TrackingOptionView> {
         .iter()
         .map(|kind| {
             let description = match *kind {
-                "sleep" => "Naps, nights and SweetSpot prediction",
-                "nursing" => "Left/right nursing timer",
-                "bottle" => "Bottle feeds",
-                "diaper" => "Wet and dirty changes",
-                "pumping" => "Pumping sessions",
-                "solids" => "Meals and foods",
-                "growth" => "Weight, height and head measurements",
-                "medicine" => "Medicine doses",
-                "temperature" => "Temperature checks",
-                "milestone" => "Milestones",
+                "sleep" => "Giấc ngắn, giấc đêm và dự đoán SweetSpot",
+                "nursing" => "Đồng hồ bú trái/phải",
+                "bottle" => "Bú bình",
+                "diaper" => "Thay tã tiễu và ỉa",
+                "pumping" => "Buổi hút sữa",
+                "solids" => "Bữa ăn và thức ăn",
+                "growth" => "Cân nặng, chiều cao và vòng đầu",
+                "medicine" => "Liều thuốc",
+                "temperature" => "Đo nhiệt độ",
+                "milestone" => "Bước phát triển",
                 _ => "",
             };
             TrackingOptionView {
@@ -148,7 +148,7 @@ pub(super) async fn render_settings_page(
     let connections = connection_views(grants, now);
     let mcp_url = format!("{}/mcp", crate::oauth::base_url(headers));
     let ctx = context! {
-        title => "Settings",
+        title => "Cài đặt",
         active_nav => "settings",
         user => Serde(user),
         children => Serde(children.clone()),
@@ -260,7 +260,7 @@ pub(super) async fn change_password(
     let confirm = form.confirm_password.unwrap_or_default();
     let token = auth::session_token(&headers);
     let result = if new != confirm {
-        Err("New passwords do not match.".to_string())
+        Err("Mật khẩu mới không khớp.".to_string())
     } else {
         auth::update_password(&state.db, &user, &current, &new, token.as_deref()).await
     };

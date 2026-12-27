@@ -36,7 +36,7 @@ const ensureIndicator = (): HTMLElement => {
       '<path d="M20.5 12a8.5 8.5 0 1 1-2.49-6.01"/>' +
       '<polyline points="20.5 3.5 20.5 8.5 15.5 8.5"/>' +
       "</svg>" +
-      '<span class="pull-refresh-label">Pull to refresh</span>';
+      '<span class="pull-refresh-label">Kéo để làm mới</span>';
     document.body.appendChild(el);
     indicator = el;
   }
@@ -70,7 +70,7 @@ const updateIndicator = (pull: number): void => {
   }
   el.classList.toggle("is-armed", pull >= PULL_THRESHOLD);
   if (indicatorLabel) {
-    indicatorLabel.textContent = pull >= PULL_THRESHOLD ? "Release to refresh" : "Pull to refresh";
+    indicatorLabel.textContent = pull >= PULL_THRESHOLD ? "Thả để làm mới" : "Kéo để làm mới";
   }
 };
 
@@ -82,7 +82,7 @@ const resetIndicator = (): void => {
   el.style.opacity = "";
   el.style.transform = "";
   if (indicatorIcon) indicatorIcon.style.transform = "";
-  if (indicatorLabel) indicatorLabel.textContent = "Pull to refresh";
+  if (indicatorLabel) indicatorLabel.textContent = "Kéo để làm mới";
 };
 
 const startRefresh = (): void => {
@@ -94,17 +94,17 @@ const startRefresh = (): void => {
   el.style.opacity = "";
   el.style.transform = "";
   if (indicatorIcon) indicatorIcon.style.transform = "";
-  if (indicatorLabel) indicatorLabel.textContent = "Refreshing…";
+  if (indicatorLabel) indicatorLabel.textContent = "Đang làm mới…";
   refreshCurrentPage()
     .then((ok) => {
       refreshing = false;
       resetIndicator();
-      if (!ok) showToast("Couldn't refresh. Check your connection and try again.");
+      if (!ok) showToast("Không làm mới được. Kiểm tra kết nối và thử lại.");
     })
     .catch(() => {
       refreshing = false;
       resetIndicator();
-      showToast("Couldn't refresh. Check your connection and try again.");
+      showToast("Không làm mới được. Kiểm tra kết nối và thử lại.");
     });
 };
 

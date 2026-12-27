@@ -3,7 +3,7 @@
   <section class="sweetspot status-{{ home.sweetspot.status }}">
     <div class="sweetspot-copy">
       <div class="eyebrow eyebrow-light">
-        <span class="pulse-dot"></span> SweetSpot prediction
+        <span class="pulse-dot"></span> Dự đoán SweetSpot
         <span class="pill pill-dark">{{ home.sweetspot.nap_guidance }}</span>
       </div>
       <h1>{{ home.sweetspot.headline }}</h1>
@@ -19,20 +19,43 @@
       <div class="ring-inner">
         <span class="ring-label">{{ home.sweetspot.ring_label }}</span>
         <span class="ring-caption">
-          {% if home.sweetspot.status == 'asleep' %}asleep
-          {% elif home.sweetspot.status == 'waiting' %}to go
-          {% elif home.sweetspot.status == 'open' %}open
-          {% else %}window{% endif %}
+          {% if home.sweetspot.status == 'asleep' %}đang ngủ
+          {% elif home.sweetspot.status == 'waiting' %}còn lại
+          {% elif home.sweetspot.status == 'open' %}mở
+          {% else %}cửa sổ{% endif %}
         </span>
       </div>
     </div>
   </section>
   {% endif %}
 
+  {% if home.tracking.sleep and home.tracking.feeds %}
+  <section class="easy-card phase-{{ home.easy.phase }}">
+    <div class="easy-head">
+      <span class="pill pill-dark">{{ home.easy.cycle_label }}</span>
+      <span class="easy-credit">Eat → Activity → Sleep → You</span>
+    </div>
+    <h2 class="easy-headline">{{ home.easy.headline }}</h2>
+    <p class="easy-sub">{{ home.easy.subline }}</p>
+    <ol class="easy-steps">
+      {% for step in home.easy.steps %}
+      <li class="easy-step {% if step.done %}is-done{% endif %}{% if step.active %} is-active{% endif %}" data-step="{{ step.key }}">
+        <span class="easy-dot" aria-hidden="true"></span>
+        <span class="easy-step-body">
+          <strong>{{ step.title }}</strong>
+          <small>{{ step.hint }}</small>
+        </span>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="easy-source">{{ home.easy.source }}</p>
+  </section>
+  {% endif %}
+
   <div class="home-grid">
     <div class="home-main">
       <div class="section-head">
-        <h2>Log an activity</h2>
+        <h2>Ghi nhận hoạt động</h2>
         <span>{{ home.age_label }}</span>
       </div>
 
@@ -42,9 +65,9 @@
           <div class="tile-head">
             <div class="tile-title-wrap">
               <span class="tile-icon" aria-hidden="true"><svg><use href="/static/icons.svg#i-moon"></use></svg></span>
-              <span class="tile-title">Sleep</span>
+              <span class="tile-title">Ngủ</span>
             </div>
-            <button type="button" class="tile-plus" data-open-dialog="log-sleep" aria-label="Log a past sleep">+</button>
+            <button type="button" class="tile-plus" data-open-dialog="log-sleep" aria-label="Ghi giấc ngủ trước đó">+</button>
           </div>
           <div class="sleep-body" data-sleep-idle>
             <div class="sleep-copy">
@@ -52,17 +75,17 @@
               <span class="tile-sub">{{ home.sleep.summary }}</span>
             </div>
             <button type="button" class="sleep-action" data-sleep-start>
-              <svg aria-hidden="true"><use href="/static/icons.svg#i-moon"></use></svg>Start sleep
+              <svg aria-hidden="true"><use href="/static/icons.svg#i-moon"></use></svg>Bắt đầu ngủ
             </button>
           </div>
           <div class="sleep-body" data-sleep-active hidden>
             <div class="sleep-copy">
-              <strong class="sleep-headline">Asleep now</strong>
+              <strong class="sleep-headline">Đang ngủ</strong>
               <span class="tile-sub" data-sleep-started></span>
             </div>
             <form data-sleep-commit-form>
               <button type="submit" class="sleep-action is-awake">
-                <svg aria-hidden="true"><use href="/static/icons.svg#i-sun"></use></svg><span data-sleep-action-label>Wake up</span>
+                <svg aria-hidden="true"><use href="/static/icons.svg#i-sun"></use></svg><span data-sleep-action-label>Đã dậy</span>
               </button>
             </form>
           </div>
@@ -75,42 +98,42 @@
           <div class="tile-head">
             <div class="tile-title-wrap">
               <span class="tile-icon" aria-hidden="true"><svg><use href="/static/icons.svg#i-nursing"></use></svg></span>
-              <span class="tile-title">Nursing</span>
+              <span class="tile-title">Bú mẹ</span>
             </div>
             <span class="tile-sub" data-nursing-summary hidden></span>
           </div>
           <div data-nursing-idle>
             <div class="nursing-body">
               <div class="sleep-copy">
-                <strong class="sleep-headline">Nursing timer</strong>
+                <strong class="sleep-headline">Đồng hồ bú</strong>
                 <span class="tile-sub">{{ home.nursing.summary }}</span>
               </div>
               <div class="nursing-start">
-                <button type="button" class="sleep-action" data-nursing-start="left">Start left</button>
-                <button type="button" class="sleep-action" data-nursing-start="right">Start right</button>
+                <button type="button" class="sleep-action" data-nursing-start="left">Bên trái</button>
+                <button type="button" class="sleep-action" data-nursing-start="right">Bên phải</button>
               </div>
             </div>
           </div>
           <div data-nursing-active hidden>
             <div class="nursing-timers">
               <button type="button" class="nursing-side" data-nursing-side-button="left">
-                <span class="nursing-side-label">Left</span>
+                <span class="nursing-side-label">Trái</span>
                 <strong class="nursing-time" data-nursing-side="left">00:00:00</strong>
-                <span class="nursing-side-hint" data-nursing-hint="left">Tap to pause</span>
+                <span class="nursing-side-hint" data-nursing-hint="left">Chạm để tạm dừng</span>
               </button>
               <button type="button" class="nursing-side" data-nursing-side-button="right">
-                <span class="nursing-side-label">Right</span>
+                <span class="nursing-side-label">Phải</span>
                 <strong class="nursing-time" data-nursing-side="right">00:00:00</strong>
-                <span class="nursing-side-hint" data-nursing-hint="right">Tap to pause</span>
+                <span class="nursing-side-hint" data-nursing-hint="right">Chạm để tạm dừng</span>
               </button>
             </div>
             <div class="nursing-actions">
               <form class="nursing-save-form" data-nursing-save-form>
-                <input type="text" name="note" maxlength="500" placeholder="Optional note" aria-label="Nursing note" data-nursing-note>
-                <button type="submit" class="sleep-action">Save nursing</button>
+                <input type="text" name="note" maxlength="500" placeholder="Ghi chú (không bắt buộc)" aria-label="Ghi chú buổi bú" data-nursing-note>
+                <button type="submit" class="sleep-action">Lưu buổi bú</button>
               </form>
               <form data-nursing-discard-form>
-                <button type="submit" class="nursing-discard">Discard</button>
+                <button type="submit" class="nursing-discard">Bỏ</button>
               </form>
             </div>
             <div class="form-error" id="nursing-error" aria-live="polite"></div>
@@ -129,7 +152,7 @@
       </div>
 
       {% if not home.tracking.any %}
-      <p class="empty-note">All trackers are turned off. Choose what you want to log in <a href="/settings">Settings</a>.</p>
+      <p class="empty-note">Tất cả theo dõi đang tắt. Chọn thứ muốn ghi trong <a href="/settings">Cài đặt</a>.</p>
       {% endif %}
     </div>
 
@@ -137,59 +160,59 @@
       {% if home.tracking.sleep or home.tracking.feeds or home.tracking.diaper or home.tracking.pumping or home.tracking.solids or home.tracking.medicine or home.tracking.temperature %}
       <section class="card today-card">
         <div class="card-head">
-          <h2>Today so far</h2>
+          <h2>Hôm nay</h2>
           <span>{{ home.age_label }}</span>
         </div>
         <div class="today-card-actions">
-          <button type="button" class="btn btn-small btn-secondary" data-copy="#today-summary-text" data-copy-message="Today's summary copied.">Copy summary</button>
+          <button type="button" class="btn btn-small btn-secondary" data-copy="#today-summary-text" data-copy-message="Today's summary copied.">Sao chép tóm tắt</button>
         </div>
         <pre id="today-summary-text" hidden>{{ home.today_summary_text }}</pre>
         <div class="today-grid">
           {% if home.tracking.sleep %}
           <div class="today-item">
-            <span class="today-label">Sleep</span>
+            <span class="today-label">Ngủ</span>
             <strong>{{ home.today.sleep }}</strong>
             <small>{{ home.today.sleep_hint }}</small>
           </div>
           {% endif %}
           {% if home.tracking.feeds %}
           <div class="today-item">
-            <span class="today-label">Feeds</span>
+            <span class="today-label">Bú</span>
             <strong>{{ home.today.feeds }}</strong>
             <small>{{ home.today.feeds_hint }}</small>
           </div>
           {% endif %}
           {% if home.tracking.diaper %}
           <div class="today-item">
-            <span class="today-label">Diapers</span>
+            <span class="today-label">Tã</span>
             <strong>{{ home.today.diapers }}</strong>
             <small>{{ home.today.diapers_hint }}</small>
           </div>
           {% endif %}
           {% if home.tracking.pumping %}
           <div class="today-item">
-            <span class="today-label">Pumping</span>
+            <span class="today-label">Hút sữa</span>
             <strong>{{ home.today.pumping }}</strong>
             <small>{{ home.today.pumping_hint }}</small>
           </div>
           {% endif %}
           {% if home.tracking.solids %}
           <div class="today-item">
-            <span class="today-label">Solids</span>
+            <span class="today-label">Ăn dặm</span>
             <strong>{{ home.today.solids }}</strong>
             <small>{{ home.today.solids_hint }}</small>
           </div>
           {% endif %}
           {% if home.tracking.medicine %}
           <div class="today-item">
-            <span class="today-label">Medicine</span>
+            <span class="today-label">Thuốc</span>
             <strong>{{ home.today.medicines }}</strong>
             <small>{{ home.today.medicines_hint }}</small>
           </div>
           {% endif %}
           {% if home.tracking.temperature %}
           <div class="today-item">
-            <span class="today-label">Temp</span>
+            <span class="today-label">Nhiệt</span>
             <strong>{{ home.today.temperature }}</strong>
             <small>{{ home.today.temperature_hint }}</small>
           </div>
@@ -200,9 +223,9 @@
 
       <section class="card recent-card">
         <div class="card-head">
-          <h2>Recent logs</h2>
+          <h2>Nhật ký gần đây</h2>
           <span>{% if home.recent %}{{ home.recent|length }} recent{% endif %}</span>
-          <a href="/reports" class="text-link">Reports →</a>
+          <a href="/reports" class="text-link">Báo cáo →</a>
         </div>
         {% if home.recent %}
         <ul class="recent-list">
@@ -224,14 +247,14 @@
           {% endfor %}
         </ul>
         {% else %}
-        <p class="empty-note">Nothing logged yet. Tap a tile to start.</p>
+        <p class="empty-note">Chưa có gì. Chạm vào một ô để bắt đầu.</p>
         {% endif %}
       </section>
 
       {% if home.tracking.sleep %}
       <section class="tip-card">
-        <span class="eyebrow">Note</span>
-        <p>SweetSpot is an estimate from past logs, not a rule. If your child looks tired, put them down even if the estimate says to wait.</p>
+        <span class="eyebrow">Ghi chú</span>
+        <p>SweetSpot là ước lượng từ nhật ký, không phải luật. Nếu bé trông buồn ngủ, hãy đặt bé xuống dù ước lượng bảo chờ.</p>
       </section>
       {% endif %}
     </aside>
@@ -243,17 +266,17 @@
     <form class="dialog-card" hx-post="/events" hx-target="#home-content" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']">
       <input type="hidden" name="kind" value="sleep">
       <div class="dialog-head">
-        <div><span class="eyebrow">Sleep</span><h2 id="log-sleep-title">Log a past sleep</h2></div>
-        <button type="button" class="icon-btn" data-close-dialog aria-label="Close"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
+        <div><span class="eyebrow">Ngủ</span><h2 id="log-sleep-title">Ghi giấc ngủ trước đó</h2></div>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
       </div>
       <div class="form-error" id="error-sleep" aria-live="polite"></div>
       <div class="field-row">
-        <label>Fell asleep <input type="datetime-local" name="started_at" value="{{ home.sleep_start_default }}" data-now-input data-offset-minutes="-60" required></label>
-        <label>Woke up <input type="datetime-local" name="ended_at" value="{{ home.sleep_end_default }}" data-now-input required></label>
+        <label>Ngủ lúc <input type="datetime-local" name="started_at" value="{{ home.sleep_start_default }}" data-now-input data-offset-minutes="-60" required></label>
+        <label>Dậy lúc <input type="datetime-local" name="ended_at" value="{{ home.sleep_end_default }}" data-now-input required></label>
       </div>
-      <label>Note <textarea name="note" rows="2" maxlength="500" placeholder="Optional"></textarea></label>
-      <button type="submit" class="btn btn-primary btn-block">Save sleep</button>
-      <p class="field-hint">Tracking a nap right now? Close this and tap <strong>Start sleep</strong> for a live timer.</p>
+      <label>Ghi chú <textarea name="note" rows="2" maxlength="500" placeholder="Không bắt buộc"></textarea></label>
+      <button type="submit" class="btn btn-primary btn-block">Lưu giấc ngủ</button>
+      <p class="field-hint">Đang có giấc ngủ ngay bây giờ? Đóng và chạm <strong>Bắt đầu ngủ</strong> để bấm giờ trực tiếp.</p>
     </form>
   </dialog>
   {% endif %}
@@ -264,12 +287,12 @@
     <form class="dialog-card" hx-post="/events" hx-target="#home-content" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']">
       <input type="hidden" name="kind" value="bottle">
       <div class="dialog-head">
-        <div><span class="eyebrow">Bottle</span><h2 id="log-bottle-title">Log a bottle</h2></div>
-        <button type="button" class="icon-btn" data-close-dialog aria-label="Close"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
+        <div><span class="eyebrow">Bú bình</span><h2 id="log-bottle-title">Ghi bú bình</h2></div>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
       </div>
       <div class="form-error" id="error-bottle" aria-live="polite"></div>
       <div class="field-row">
-        <label>Time <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
+        <label>Giờ <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
         <label>Amount
           <span class="input-unit">
             <input id="bottle-amount" type="number" name="amount" min="0.1" step="any" inputmode="decimal" required placeholder="{% if home.is_metric %}120{% else %}4{% endif %}" value="{{ home.bottle_last_amount }}">
@@ -290,14 +313,14 @@
       </div>
       <label>Type
         <select name="subtype">
-          <option value=""{% if home.bottle_last_subtype == "" %} selected{% endif %}>Milk</option>
-          <option value="breast_milk"{% if home.bottle_last_subtype == "breast_milk" %} selected{% endif %}>Breast milk</option>
-          <option value="formula"{% if home.bottle_last_subtype == "formula" %} selected{% endif %}>Formula</option>
-          <option value="mixed"{% if home.bottle_last_subtype == "mixed" %} selected{% endif %}>Mixed</option>
+          <option value=""{% if home.bottle_last_subtype == "" %} selected{% endif %}>Sữa</option>
+          <option value="breast_milk"{% if home.bottle_last_subtype == "breast_milk" %} selected{% endif %}>Sữa mẹ</option>
+          <option value="formula"{% if home.bottle_last_subtype == "formula" %} selected{% endif %}>Sữa công thức</option>
+          <option value="mixed"{% if home.bottle_last_subtype == "mixed" %} selected{% endif %}>Pha trộn</option>
         </select>
       </label>
-      <label>Note <textarea name="note" rows="2" maxlength="500" placeholder="Optional"></textarea></label>
-      <button type="submit" class="btn btn-primary btn-block">Save bottle</button>
+      <label>Ghi chú <textarea name="note" rows="2" maxlength="500" placeholder="Không bắt buộc"></textarea></label>
+      <button type="submit" class="btn btn-primary btn-block">Lưu bú bình</button>
     </form>
   </dialog>
   {% endif %}
@@ -308,19 +331,19 @@
     <form class="dialog-card" hx-post="/events" hx-target="#home-content" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']">
       <input type="hidden" name="kind" value="diaper">
       <div class="dialog-head">
-        <div><span class="eyebrow">Diaper</span><h2 id="log-diaper-title">Log a diaper</h2></div>
-        <button type="button" class="icon-btn" data-close-dialog aria-label="Close"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
+        <div><span class="eyebrow">Tã</span><h2 id="log-diaper-title">Ghi thay tã</h2></div>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
       </div>
       <div class="form-error" id="error-diaper" aria-live="polite"></div>
-      <label>Time <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
+      <label>Giờ <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
       <fieldset class="segmented">
-        <legend>What was in it?</legend>
-        <label><input type="radio" name="subtype" value="wet"{% if home.diaper_last_subtype != "dirty" and home.diaper_last_subtype != "both" %} checked{% endif %}><span>Wet</span></label>
-        <label><input type="radio" name="subtype" value="dirty"{% if home.diaper_last_subtype == "dirty" %} checked{% endif %}><span>Dirty</span></label>
-        <label><input type="radio" name="subtype" value="both"{% if home.diaper_last_subtype == "both" %} checked{% endif %}><span>Wet + dirty</span></label>
+        <legend>Có gì trong đó?</legend>
+        <label><input type="radio" name="subtype" value="wet"{% if home.diaper_last_subtype != "dirty" and home.diaper_last_subtype != "both" %} checked{% endif %}><span>Tiễu</span></label>
+        <label><input type="radio" name="subtype" value="dirty"{% if home.diaper_last_subtype == "dirty" %} checked{% endif %}><span>Ỉa</span></label>
+        <label><input type="radio" name="subtype" value="both"{% if home.diaper_last_subtype == "both" %} checked{% endif %}><span>Tiễu + ỉa</span></label>
       </fieldset>
-      <label>Note <textarea name="note" rows="2" maxlength="500" placeholder="Optional"></textarea></label>
-      <button type="submit" class="btn btn-primary btn-block">Save diaper</button>
+      <label>Ghi chú <textarea name="note" rows="2" maxlength="500" placeholder="Không bắt buộc"></textarea></label>
+      <button type="submit" class="btn btn-primary btn-block">Lưu tã</button>
     </form>
   </dialog>
   {% endif %}
@@ -331,12 +354,12 @@
     <form class="dialog-card" hx-post="/events" hx-target="#home-content" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']">
       <input type="hidden" name="kind" value="pumping">
       <div class="dialog-head">
-        <div><span class="eyebrow">Pumping</span><h2 id="log-pumping-title">Log a pumping session</h2></div>
-        <button type="button" class="icon-btn" data-close-dialog aria-label="Close"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
+        <div><span class="eyebrow">Hút sữa</span><h2 id="log-pumping-title">Ghi hút sữa</h2></div>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
       </div>
       <div class="form-error" id="error-pumping" aria-live="polite"></div>
       <div class="field-row">
-        <label>Time <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
+        <label>Giờ <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
         <label>Amount
           <span class="input-unit">
             <input id="pumping-amount" type="number" name="amount" min="0.1" step="any" inputmode="decimal" placeholder="{% if home.is_metric %}120{% else %}4{% endif %}" value="{{ home.pumping_last_amount }}">
@@ -355,10 +378,10 @@
         <button type="button" data-fill-target="#pumping-amount" data-fill-value="6">6 oz</button>
         {% endif %}
       </div>
-      <label>Duration (min) <input type="number" name="duration_minutes" min="1" max="240" step="1" inputmode="numeric" placeholder="Optional" value="{{ home.pumping_last_duration }}"></label>
-      <p class="field-hint">Add an amount, a duration, or both.</p>
-      <label>Note <textarea name="note" rows="2" maxlength="500" placeholder="Optional"></textarea></label>
-      <button type="submit" class="btn btn-primary btn-block">Save pumping</button>
+      <label>Thời gian (phút) <input type="number" name="duration_minutes" min="1" max="240" step="1" inputmode="numeric" placeholder="Không bắt buộc" value="{{ home.pumping_last_duration }}"></label>
+      <p class="field-hint">Nhập lượng, thời gian, hoặc cả hai.</p>
+      <label>Ghi chú <textarea name="note" rows="2" maxlength="500" placeholder="Không bắt buộc"></textarea></label>
+      <button type="submit" class="btn btn-primary btn-block">Lưu hút sữa</button>
     </form>
   </dialog>
   {% endif %}
@@ -369,16 +392,16 @@
     <form class="dialog-card" hx-post="/events" hx-target="#home-content" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']">
       <input type="hidden" name="kind" value="solids">
       <div class="dialog-head">
-        <div><span class="eyebrow">Solids</span><h2 id="log-solids-title">Log a meal</h2></div>
-        <button type="button" class="icon-btn" data-close-dialog aria-label="Close"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
+        <div><span class="eyebrow">Ăn dặm</span><h2 id="log-solids-title">Ghi bữa ăn</h2></div>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
       </div>
       <div class="form-error" id="error-solids" aria-live="polite"></div>
       <div class="field-row">
-        <label>Time <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
-        <label>Foods <input type="text" name="label" required maxlength="120" placeholder="Oatmeal, banana" value="{{ home.solids_last_foods }}"></label>
+        <label>Giờ <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
+        <label>Thức ăn <input type="text" name="label" required maxlength="120" placeholder="Oatmeal, banana" value="{{ home.solids_last_foods }}"></label>
       </div>
-      <label>Note <textarea name="note" rows="2" maxlength="500" placeholder="Liked it? Any reaction?"></textarea></label>
-      <button type="submit" class="btn btn-primary btn-block">Save meal</button>
+      <label>Ghi chú <textarea name="note" rows="2" maxlength="500" placeholder="Liked it? Any reaction?"></textarea></label>
+      <button type="submit" class="btn btn-primary btn-block">Lưu bữa ăn</button>
     </form>
   </dialog>
   {% endif %}
@@ -389,11 +412,11 @@
     <form class="dialog-card" hx-post="/events" hx-target="#home-content" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']">
       <input type="hidden" name="kind" value="growth">
       <div class="dialog-head">
-        <div><span class="eyebrow">Growth</span><h2 id="log-growth-title">Log measurements</h2></div>
-        <button type="button" class="icon-btn" data-close-dialog aria-label="Close"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
+        <div><span class="eyebrow">Sự phát triển</span><h2 id="log-growth-title">Ghi số đo</h2></div>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
       </div>
       <div class="form-error" id="error-growth" aria-live="polite"></div>
-      <label>Time <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
+      <label>Giờ <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
       <div class="field-row three">
         <label>Weight
           <span class="input-unit">
@@ -414,9 +437,9 @@
           </span>
         </label>
       </div>
-      <p class="field-hint">Add at least one measurement. Leave the others blank.</p>
-      <label>Note <textarea name="note" rows="2" maxlength="500" placeholder="Optional"></textarea></label>
-      <button type="submit" class="btn btn-primary btn-block">Save growth</button>
+      <p class="field-hint">Nhập ít nhất một số đo. Các ô khác bỏ trống.</p>
+      <label>Ghi chú <textarea name="note" rows="2" maxlength="500" placeholder="Không bắt buộc"></textarea></label>
+      <button type="submit" class="btn btn-primary btn-block">Lưu số đo</button>
     </form>
   </dialog>
   {% endif %}
@@ -427,17 +450,17 @@
     <form class="dialog-card" hx-post="/events" hx-target="#home-content" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']">
       <input type="hidden" name="kind" value="medicine">
       <div class="dialog-head">
-        <div><span class="eyebrow">Medicine</span><h2 id="log-medicine-title">Log medicine</h2></div>
-        <button type="button" class="icon-btn" data-close-dialog aria-label="Close"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
+        <div><span class="eyebrow">Thuốc</span><h2 id="log-medicine-title">Ghi thuốc</h2></div>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
       </div>
       <div class="form-error" id="error-medicine" aria-live="polite"></div>
       <div class="field-row">
-        <label>Time <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
-        <label>Medicine <input type="text" name="label" required maxlength="80" placeholder="Vitamin D" value="{{ home.medicine_last_name }}"></label>
+        <label>Giờ <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
+        <label>Thuốc <input type="text" name="label" required maxlength="80" placeholder="Vitamin D" value="{{ home.medicine_last_name }}"></label>
       </div>
-      <label>Dose <input type="text" name="dose" maxlength="80" placeholder="e.g. 1 drop or 2.5 ml" value="{{ home.medicine_last_dose }}"></label>
-      <label>Note <textarea name="note" rows="2" maxlength="500" placeholder="Optional"></textarea></label>
-      <button type="submit" class="btn btn-primary btn-block">Save medicine</button>
+      <label>Liều <input type="text" name="dose" maxlength="80" placeholder="e.g. 1 drop or 2.5 ml" value="{{ home.medicine_last_dose }}"></label>
+      <label>Ghi chú <textarea name="note" rows="2" maxlength="500" placeholder="Không bắt buộc"></textarea></label>
+      <button type="submit" class="btn btn-primary btn-block">Lưu thuốc</button>
     </form>
   </dialog>
   {% endif %}
@@ -448,12 +471,12 @@
     <form class="dialog-card" hx-post="/events" hx-target="#home-content" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']">
       <input type="hidden" name="kind" value="temperature">
       <div class="dialog-head">
-        <div><span class="eyebrow">Temperature</span><h2 id="log-temperature-title">Log a temperature</h2></div>
-        <button type="button" class="icon-btn" data-close-dialog aria-label="Close"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
+        <div><span class="eyebrow">Nhiệt độ</span><h2 id="log-temperature-title">Ghi nhiệt độ</h2></div>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
       </div>
       <div class="form-error" id="error-temperature" aria-live="polite"></div>
       <div class="field-row">
-        <label>Time <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
+        <label>Giờ <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
         <label>Temperature
           <span class="input-unit">
             <input type="number" name="temperature" min="{% if home.is_metric %}30{% else %}86{% endif %}" max="{% if home.is_metric %}45{% else %}113{% endif %}" step="any" inputmode="decimal" required placeholder="{% if home.is_metric %}37.0{% else %}98.6{% endif %}" value="{{ home.temperature_last_value }}">
@@ -461,8 +484,8 @@
           </span>
         </label>
       </div>
-      <label>Note <textarea name="note" rows="2" maxlength="500" placeholder="Where was it taken? Any symptoms?"></textarea></label>
-      <button type="submit" class="btn btn-primary btn-block">Save temperature</button>
+      <label>Ghi chú <textarea name="note" rows="2" maxlength="500" placeholder="Where was it taken? Any symptoms?"></textarea></label>
+      <button type="submit" class="btn btn-primary btn-block">Lưu nhiệt độ</button>
     </form>
   </dialog>
   {% endif %}
@@ -473,16 +496,16 @@
     <form class="dialog-card" hx-post="/events" hx-target="#home-content" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']">
       <input type="hidden" name="kind" value="milestone">
       <div class="dialog-head">
-        <div><span class="eyebrow">Milestone</span><h2 id="log-milestone-title">Save a milestone</h2></div>
-        <button type="button" class="icon-btn" data-close-dialog aria-label="Close"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
+        <div><span class="eyebrow">Bước phát triển</span><h2 id="log-milestone-title">Ghi bước phát triển</h2></div>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng"><svg><use href="/static/icons.svg#i-x"></use></svg></button>
       </div>
       <div class="form-error" id="error-milestone" aria-live="polite"></div>
       <div class="field-row">
-        <label>Milestone <input type="text" name="label" required maxlength="100" placeholder="First smile"></label>
-        <label>When <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
+        <label>Bước phát triển <input type="text" name="label" required maxlength="100" placeholder="First smile"></label>
+        <label>Khi nào <input type="datetime-local" name="at" value="{{ home.now_local }}" data-now-input required></label>
       </div>
-      <label>Note <textarea name="note" rows="2" maxlength="500" placeholder="What happened?"></textarea></label>
-      <button type="submit" class="btn btn-primary btn-block">Save milestone</button>
+      <label>Ghi chú <textarea name="note" rows="2" maxlength="500" placeholder="What happened?"></textarea></label>
+      <button type="submit" class="btn btn-primary btn-block">Lưu bước phát triển</button>
     </form>
   </dialog>
   {% endif %}
