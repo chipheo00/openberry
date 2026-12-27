@@ -4,18 +4,18 @@
 {% if selected_child and insights %}
 <div class="page-head">
   <div>
-    <span class="eyebrow">Insights</span>
-    <h1>Last 7 days</h1>
+    <span class="eyebrow">Phân tích</span>
+    <h1>7 ngày gần nhất</h1>
     <p class="page-sub">{{ selected_child.name }} · {{ insights.age_label }} · last 7 days</p>
   </div>
   <div class="page-actions">
-    <button type="button" class="btn btn-secondary btn-small" data-copy="#insights-summary-text" data-copy-message="Insights summary copied.">Copy summary</button>
+    <button type="button" class="btn btn-secondary btn-small" data-copy="#insights-summary-text" data-copy-message="Insights summary copied.">Sao chép tóm tắt</button>
   </div>
 </div>
 <pre id="insights-summary-text" hidden>{{ insights.summary_text }}</pre>
 
 {% if insights.cards %}
-<section class="stat-grid" aria-label="Weekly averages">
+<section class="stat-grid" aria-label="Trung bình tuần">
   {% for card in insights.cards %}
   <div class="stat-card">
     <span class="today-label">{{ card.label }}</span>
@@ -30,7 +30,7 @@
   {% if insights.tracking.sleep %}
   <section class="card week-card">
     <div class="card-head">
-      <h2>Sleep rhythm</h2>
+      <h2>Nhịp ngủ</h2>
       <span>{{ insights.week_sleep_total }} total · {{ insights.week_sleep_avg }} avg/day</span>
     </div>
     <div class="bars">
@@ -46,7 +46,7 @@
       </div>
       {% endfor %}
     </div>
-    <p class="field-hint">Taller bars mean more logged sleep. A few missing logs can make a day look short.</p>
+    <p class="field-hint">Cột cao nghĩa là ngủ nhiều hơn. Vài ngày thiếu dữ liệu có thể làm ngày đó trông ngắn.</p>
   </section>
   {% endif %}
 
@@ -56,30 +56,30 @@
     <div class="guide-list">
       <div class="guide-item">
         <span class="guide-icon guide-sleep" aria-hidden="true"><svg><use href="/static/icons.svg#i-moon"></use></svg></span>
-        <div><strong>Sleep</strong><p>{{ insights.guidance.sleep }}</p></div>
+        <div><strong>Ngủ</strong><p>{{ insights.guidance.sleep }}</p></div>
       </div>
       <div class="guide-item">
         <span class="guide-icon guide-feed" aria-hidden="true"><svg><use href="/static/icons.svg#i-bottle"></use></svg></span>
-        <div><strong>Feeding</strong><p>{{ insights.guidance.feeding }}</p></div>
+        <div><strong>Cho ăn</strong><p>{{ insights.guidance.feeding }}</p></div>
       </div>
       <div class="guide-item">
         <span class="guide-icon guide-play" aria-hidden="true"><svg><use href="/static/icons.svg#i-solids"></use></svg></span>
-        <div><strong>Play &amp; development</strong><p>{{ insights.guidance.play }}</p></div>
+        <div><strong>Chơi &amp; phát triển</strong><p>{{ insights.guidance.play }}</p></div>
       </div>
       <div class="guide-item">
         <span class="guide-icon guide-sleep" aria-hidden="true"><svg><use href="/static/icons.svg#i-home"></use></svg></span>
-        <div><strong>Routine · EASY</strong><p>{{ insights.guidance.easy }}</p></div>
+        <div><strong>Nếp sinh hoạt · EASY</strong><p>{{ insights.guidance.easy }}</p></div>
       </div>
     </div>
-    <p class="disclaimer">General guidance only, not medical advice. Ask your pediatrician about your child's health and development.</p>
+    <p class="disclaimer">Chỉ là hướng dẫn chung, không phải tư vấn y khoa. Hỏi bác sĩ nhi về sức khoẻ và sự phát triển của bé.<</p>
   </section>
 </div>
 
 {% if insights.tracking.growth %}
 <section class="card growth-card" id="growth-card">
   <div class="card-head">
-    <h2>Growth</h2>
-    <span>Latest measurements</span>
+    <h2>Sự phát triển</h2>
+    <span>Số đo gần nhất</span>
   </div>
   {% if insights.growth.metrics %}
   <div class="summary-grid growth-metrics">
@@ -92,17 +92,17 @@
     {% endfor %}
   </div>
   {% else %}
-  <p class="empty-note">No growth measurements yet. Log weight, height or head circumference from <a href="/app">Today</a>.</p>
+  <p class="empty-note">Chưa có số đo. Ghi cân nặng, chiều cao hoặc vòng đầu từ <a href="/app">Hôm nay</a>.</p>
   {% endif %}
   {% if insights.growth.charts %}
-  <div class="growth-charts" aria-label="Growth trend charts">
+  <div class="growth-charts" aria-label="Biểu đồ xu hướng tăng trưởng">
     {% for chart in insights.growth.charts %}
     <figure class="growth-chart" data-metric="{{ chart.kind }}">
       <figcaption>
         <span class="growth-chart-title">{{ chart.label }}</span>
         <span class="growth-chart-meta">{{ chart.count }} measurement{% if chart.count != 1 %}s{% endif %}</span>
       </figcaption>
-      <svg viewBox="0 0 320 130" role="img" aria-label="{{ chart.label }} over time">
+      <svg viewBox="0 0 320 130" role="img" aria-label="{{ chart.label }} theo thời gian">
         {% if chart.polyline %}<polyline class="growth-line" points="{{ chart.polyline }}"></polyline>{% endif %}
         {% for point in chart.points %}
         <circle class="growth-point" cx="{{ point.cx }}" cy="{{ point.cy }}" r="4" tabindex="0">
@@ -130,9 +130,9 @@
         {% if event.note %}<p>{{ event.note }}</p>{% endif %}
       </div>
       <div class="log-actions">
-        <button type="button" class="icon-btn" hx-get="/events/{{ event.id }}/edit?next=/insights" hx-target="#edit-dialog" hx-swap="innerHTML" aria-label="Edit growth entry"><svg><use href="/static/icons.svg#i-edit"></use></svg></button>
+        <button type="button" class="icon-btn" hx-get="/events/{{ event.id }}/edit?next=/insights" hx-target="#edit-dialog" hx-swap="innerHTML" aria-label="Sửa số đo"><svg><use href="/static/icons.svg#i-edit"></use></svg></button>
         <form method="post" action="/events/{{ event.id }}/delete?mode=redirect&next=/insights">
-          <button type="submit" class="icon-btn" aria-label="Delete growth entry"><svg><use href="/static/icons.svg#i-trash"></use></svg></button>
+          <button type="submit" class="icon-btn" aria-label="Xoá số đo"><svg><use href="/static/icons.svg#i-trash"></use></svg></button>
         </form>
       </div>
     </li>
@@ -145,16 +145,16 @@
 {% if insights.tracking.milestone %}
 <section class="card milestones-card" id="milestones-card">
   <div class="card-head">
-    <h2>Milestones</h2>
-    <span>Milestones you've saved</span>
+    <h2>Bước phát triển</h2>
+    <span>Bước phát triển đã lưu</span>
   </div>
   {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
   <form class="milestone-form" method="post" action="/events">
     <input type="hidden" name="kind" value="milestone">
-    <label>Milestone <input type="text" name="label" required maxlength="100" placeholder="First smile"></label>
-    <label>When <input type="datetime-local" name="at" value="{{ insights.now_local }}" data-now-input required></label>
-    <label>Note <input type="text" name="note" maxlength="500" placeholder="What happened?"></label>
-    <button type="submit" class="btn btn-primary">Save milestone</button>
+    <label>Bước phát triển <input type="text" name="label" required maxlength="100" placeholder="Nụ cười đầu tiên"></label>
+    <label>Khi nào <input type="datetime-local" name="at" value="{{ insights.now_local }}" data-now-input required></label>
+    <label>Ghi chú <input type="text" name="note" maxlength="500" placeholder="Chuyện gì đã xảy ra?"></label>
+    <button type="submit" class="btn btn-primary">Lưu bước phát triển</button>
   </form>
   {% if insights.milestones %}
   <ul class="log-list milestone-list">
@@ -168,30 +168,30 @@
         {% if event.note %}<p>{{ event.note }}</p>{% endif %}
       </div>
       <div class="log-actions">
-        <button type="button" class="icon-btn" hx-get="/events/{{ event.id }}/edit?next=/insights" hx-target="#edit-dialog" hx-swap="innerHTML" aria-label="Edit milestone"><svg><use href="/static/icons.svg#i-edit"></use></svg></button>
+        <button type="button" class="icon-btn" hx-get="/events/{{ event.id }}/edit?next=/insights" hx-target="#edit-dialog" hx-swap="innerHTML" aria-label="Sửa bước phát triển"><svg><use href="/static/icons.svg#i-edit"></use></svg></button>
         <form method="post" action="/events/{{ event.id }}/delete?mode=redirect&next=/insights">
-          <button type="submit" class="icon-btn" aria-label="Delete milestone"><svg><use href="/static/icons.svg#i-trash"></use></svg></button>
+          <button type="submit" class="icon-btn" aria-label="Xoá bước phát triển"><svg><use href="/static/icons.svg#i-trash"></use></svg></button>
         </form>
       </div>
     </li>
     {% endfor %}
   </ul>
   {% else %}
-  <p class="empty-note">No milestones saved yet.</p>
+  <p class="empty-note">Chưa lưu bước phát triển nào.</p>
   {% endif %}
 </section>
 {% endif %}
 {% elif selected_child %}
 <div class="empty-card card">
-  <h2>Couldn't load insights</h2>
-  <p>Try refreshing the page.</p>
+  <h2>Không tải được phân tích</h2>
+  <p>Thử tải lại trang.</p>
 </div>
 {% else %}
 <div class="empty-card card">
-  <span class="eyebrow">No child profile yet</span>
-  <h2>Add a child to see insights</h2>
-  <p>Weekly averages, guidance for your child's age, and milestones appear here once you add a child.</p>
-  <a class="btn btn-primary" href="/app">Add a child</a>
+  <span class="eyebrow">Chưa có hồ sơ bé</span>
+  <h2>Thêm bé để xem phân tích</h2>
+  <p>Trung bình tuần, hướng dẫn theo tuổi và bước phát triển sẽ hiện ở đây sau khi thêm bé.<</p>
+  <a class="btn btn-primary" href="/app">Thêm bé</a>
 </div>
 {% endif %}
 {% endblock %}

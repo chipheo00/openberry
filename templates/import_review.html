@@ -3,41 +3,41 @@
 {% block app_content %}
 <div class="page-head">
   <div>
-    <span class="eyebrow">Import review</span>
-    <h1>Review this import</h1>
+    <span class="eyebrow">Xem lại bản nhập</span>
+    <h1>Xem lại bản nhập này</h1>
     <p class="page-sub">{{ review.child_name }}{% if review.date_range %} · {{ review.date_range }}{% endif %}</p>
   </div>
 </div>
 
-<p class="page-sub">Nothing has been saved yet. Check the counts and samples below, then confirm — or cancel and nothing changes. This review expires after 1 hour.</p>
+<p class="page-sub">Chưa có gì được lưu. Kiểm tra số lượng và mẫu bên dưới rồi xác nhận — hoặc huỷ và không có gì thay đổi. Bản xem này hết hạn sau 1 giờ.</p>
 
 <section class="summary-grid" aria-label="Import summary">
   <div class="summary-card">
-    <span class="today-label">To import</span>
+    <span class="today-label">Sẽ nhập</span>
     <strong>{{ review.imported }}</strong>
     <small>of {{ review.total_rows }} rows</small>
   </div>
   <div class="summary-card">
-    <span class="today-label">Already here</span>
+    <span class="today-label">Đã có</span>
     <strong>{{ review.duplicates }}</strong>
-    <small>duplicates skipped</small>
+    <small>bản trùng bị bỏ</small>
   </div>
   <div class="summary-card">
-    <span class="today-label">Skipped</span>
+    <span class="today-label">Đã bỏ</span>
     <strong>{{ review.skipped }}</strong>
-    <small>rows not imported</small>
+    <small>dòng không nhập</small>
   </div>
   <div class="summary-card">
-    <span class="today-label">Kinds</span>
+    <span class="today-label">Loại</span>
     <strong>{{ review.kinds|length }}</strong>
-    <small>log types</small>
+    <small>loại bản ghi</small>
   </div>
 </section>
 
 <div class="reports-grid">
   <section class="card">
     <div class="card-head">
-      <h2>What will be added</h2>
+      <h2>Những gì sẽ thêm</h2>
       <span>{{ review.child_name }}</span>
     </div>
     {% if review.kinds %}
@@ -52,7 +52,7 @@
 
     {% if review.skip_reasons %}
     <div class="card-head review-subhead">
-      <h2>Rows that will be skipped</h2>
+      <h2>Dòng sẽ bị bỏ</h2>
       <span>{{ review.skipped }}</span>
     </div>
     <ul class="review-list">
@@ -65,8 +65,8 @@
 
   <section class="card logs-card">
     <div class="card-head">
-      <h2>Sample entries</h2>
-      <span>earliest &amp; newest</span>
+      <h2>Bản ghi mẫu</h2>
+      <span>cũ nhất &amp; mới nhất</span>
     </div>
     {% if review.first_rows %}
     <ul class="log-list">
@@ -99,7 +99,7 @@
     </ul>
     {% endif %}
     {% else %}
-    <p class="empty-note">No entries would be added from this file.</p>
+    <p class="empty-note">File này không thêm được bản ghi nào.</p>
     {% endif %}
   </section>
 </div>
@@ -108,7 +108,7 @@
   <div class="review-actions">
     <form method="post" action="/settings/import/cancel">
       <input type="hidden" name="token" value="{{ review.token }}">
-      <button type="submit" class="btn btn-ghost">Cancel import</button>
+      <button type="submit" class="btn btn-ghost">Huỷ nhập</button>
     </form>
     {% if review.imported > 0 %}
     <form method="post" action="/settings/import/confirm">
@@ -117,6 +117,6 @@
     </form>
     {% endif %}
   </div>
-  <p class="field-hint">Times were read in this browser&rsquo;s time zone, as logged in Huckleberry. After confirming, spot-check a day in Reports against the original app.</p>
+  <p class="field-hint">Giờ được đọc theo múi giờ trình duyệt này, như đã ghi trong Huckleberry. Sau khi xác nhận, đối chiếu một ngày ở Báo cáo với app gốc.</p>
 </section>
 {% endblock %}

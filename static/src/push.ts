@@ -344,13 +344,13 @@ const urlBase64ToUint8Array = (base64String: string): Uint8Array<ArrayBuffer> =>
 }
 
 const pushLabelGuess = (): string => {
-  return (navigator.platform || "This device").replace(/\s+/g, " ").slice(0, 80);
+  return (navigator.platform || "Thiết bị này").replace(/\s+/g, " ").slice(0, 80);
 }
 
 export const refreshPushState = (): Promise<unknown> => {
   if (!pushCard()) return Promise.resolve();
   if (!pushSupported()) {
-    setPushStatus("Web Push is not supported in this browser.");
+    setPushStatus("Trình duyệt này không hỗ trợ Web Push.");
     return Promise.resolve();
   }
   if (pushIsIOS() && !pushIsStandalone()) {
@@ -368,7 +368,7 @@ export const refreshPushState = (): Promise<unknown> => {
     .then((subscription) => {
       if (!subscription) {
         setPushButtons(false);
-        setPushStatus("Notifications are not enabled on this device yet.");
+        setPushStatus("Thiết bị này chưa bật thông báo.");
         return null;
       }
       window.hbPushSubscription = subscription;
@@ -378,7 +378,7 @@ export const refreshPushState = (): Promise<unknown> => {
         if (result.ok) {
           if (!pushState.formDirty) applyPushPrefs(result.json);
           else setPushButtons(true);
-          setPushStatus("Notifications are enabled on this device.");
+          setPushStatus("Thông báo đã bật trên thiết bị này.");
           return result.json;
         }
         if (result.status === 404) {
@@ -395,21 +395,21 @@ export const refreshPushState = (): Promise<unknown> => {
             if (created.ok) {
               if (!pushState.formDirty) applyPushPrefs(created.json);
               else setPushButtons(true);
-              setPushStatus("Notifications are enabled on this device.");
+              setPushStatus("Thông báo đã bật trên thiết bị này.");
             } else {
               setPushButtons(true);
-              setPushStatus(created.json.error || "Could not register this device.");
+              setPushStatus(created.json.error || "Không đăng ký được thiết bị này.");
             }
             return created.json;
           });
         }
         setPushButtons(true);
-        setPushStatus(result.json.error || "Could not load notification settings.");
+        setPushStatus(result.json.error || "Không tải được cài đặt thông báo.");
         return null;
       });
     })
     .catch(() => {
-      setPushStatus("Could not check notification status on this device.");
+      setPushStatus("Không kiểm tra được trạng thái thông báo trên thiết bị này.");
     });
 }
 
@@ -487,12 +487,12 @@ const savePushPrefs = (): void => {
   const saveButton = settingsSaveButton();
   if (saveButton && !saveButton.hidden) {
     saveButton.disabled = true;
-    saveButton.textContent = "Saving…";
+    saveButton.textContent = "Đang lưu…"
   }
   const restoreButton = () => {
     if (saveButton && !saveButton.hidden) {
       saveButton.disabled = false;
-      saveButton.textContent = "Save changes";
+      saveButton.textContent = "Lưu thay đổi";
     }
   };
   pushRequest("/push/subscriptions/current/preferences", {
@@ -504,28 +504,28 @@ const savePushPrefs = (): void => {
         applyPushPrefs(result.json);
         clearNavCache();
         markSettingsClean();
-        showToast("Notification settings saved.");
+        showToast("Đã lưu cài đặt thông báo.");
       } else {
         restoreButton();
-        showToast(result.json.error || "Enable notifications on this device first.");
+        showToast(result.json.error || "Bật thông báo trên thiết bị này trước.");
       }
     })
     .catch(() => {
       restoreButton();
-      showToast("Could not save notification settings.");
+      showToast("Không lưu được cài đặt thông báo.");
     });
 }
 
 const enablePush = (): void => {
   if (!pushSupported()) {
-    setPushStatus("Web Push is not supported in this browser.");
+    setPushStatus("Trình duyệt này không hỗ trợ Web Push.");
     return;
   }
   const section = pushCard();
   if (!section) return;
   const publicKey = section.getAttribute("data-vapid-public-key");
   if (!publicKey) {
-    setPushStatus("Web Push is not configured on this server.");
+    setPushStatus("Server chưa cấu hình Web Push.");
     return;
   }
   const vapidKey = publicKey;
@@ -534,7 +534,7 @@ const enablePush = (): void => {
   Notification.requestPermission()
     .then((permission) => {
       if (permission !== "granted") {
-        setPushStatus("Notification permission was not granted.");
+        setPushStatus("Quyền thông báo chưa được cấp.");
         throw new Error("denied");
       }
       return navigator.serviceWorker.ready;
@@ -559,23 +559,23 @@ const enablePush = (): void => {
       });
     })
     .then((result) => {
-      if (!result.ok) throw new Error(result.json.error || "Could not register this device.");
+      if (!result.ok) throw new Error(result.json.error || "Không đăng ký được thiết bị này.");
       return pushRequest("/push/subscriptions/current/preferences", {
         method: "POST",
         body: JSON.stringify(prefsBefore)
       });
     })
     .then((result) => {
-      if (!result.ok) throw new Error(result.json.error || "Could not save notification settings.");
+      if (!result.ok) throw new Error(result.json.error || "Không lưu được cài đặt thông báo.");
       applyPushPrefs(result.json);
       clearNavCache();
       markSettingsClean();
-      setPushStatus("Notifications are enabled on this device.");
-      showToast("Notifications enabled.");
+      setPushStatus("Thông báo đã bật trên thiết bị này.");
+      showToast("Đã bật thông báo.");
     })
     .catch((error: any) => {
       if (error && error.message && error.message !== "denied") {
-        setPushStatus(error.message || "Could not enable notifications.");
+        setPushStatus(error.message || "Không bật được thông báo.");
       }
     });
 }
@@ -620,7 +620,7 @@ document.addEventListener("click", (event) => {
   }
   if (el.closest("#push-clear-btn")) {
     clearPushNotifications().then(() => {
-      showToast("Notifications cleared.");
+      showToast("Đã xoá thông báo.");
     });
     return;
   }
@@ -632,12 +632,12 @@ document.addEventListener("click", (event) => {
       .then((result) => {
         showToast(
           result.ok
-            ? "Test notification sent."
-            : result.json.error || "Could not send test notification."
+            ? "Đã gửi thông báo thử."
+            : result.json.error || "Không gửi được thông báo thử."
         );
       })
       .catch(() => {
-        showToast("Could not send test notification.");
+        showToast("Không gửi được thông báo thử.");
       });
     return;
   }
@@ -670,13 +670,13 @@ document.addEventListener("click", (event) => {
     })
       .then((result) => {
         if (result.ok) {
-          showToast("Copied to " + (result.json.updated || 0) + " other device(s).");
+          showToast("Đã sao chép sang " + (result.json.updated || 0) + " thiết bị khác.");
         } else {
-          showToast(result.json.error || "Could not copy notification settings.");
+          showToast(result.json.error || "Không sao chép được cài đặt thông báo.");
         }
       })
       .catch(() => {
-        showToast("Could not copy notification settings.");
+        showToast("Không sao chép được cài đặt thông báo.");
       });
     return;
   }

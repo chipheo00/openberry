@@ -50,7 +50,7 @@ self.addEventListener("activate", function (event) {
 self.addEventListener("push", function (event) {
   var fallback = {
     title: "OpenBerry",
-    body: "New OpenBerry update",
+    body: "Có bản cập nhật OpenBerry mới",
     url: "/app"
   };
   var payload = fallback;

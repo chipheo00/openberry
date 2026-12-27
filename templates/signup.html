@@ -11,27 +11,27 @@
     <span>OpenBerry</span>
   </a>
   <section class="auth-card card">
-    <h1>Create your account</h1>
-    <p class="auth-sub">This creates your family account. You'll add your child next.</p>
+    <h1>Tạo tài khoản</h1>
+    <p class="auth-sub">Thao tác này tạo tài khoản gia đình. Bước sau bạn sẽ thêm bé.</p>
     {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
     <form method="post" action="/signup" class="auth-form">
-      <label>Your name
-        <input type="text" name="name" value="{{ name }}" required maxlength="60" autocomplete="name" placeholder="e.g. Maya" autofocus>
+      <label>Tên bạn
+        <input type="text" name="name" value="{{ name }}" required maxlength="60" autocomplete="name" placeholder="VD: Mai" autofocus>
       </label>
       <label>Email
         <input type="email" name="email" value="{{ email }}" required autocomplete="email">
       </label>
-      <label>Password
-        <input type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters">
+      <label>Mật khẩu
+        <input type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Ít nhất 8 ký tự">
       </label>
-      <label>Caregiver invite code <small>(optional)</small>
+      <label>Mã mời người chăm <small>(không bắt buộc)</small>
         <input type="text" name="invite_code" value="{{ invite_code }}" maxlength="12" autocomplete="off" placeholder="ABCD-EFGH">
       </label>
-      <p class="field-hint">Have a code from your family? Enter it to share their children and logs. Leave it blank to start a new family.</p>
-      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      <p class="field-hint">Có mã gia đình? Nhập vào để chia sẻ hồ sơ bé và nhật ký. Bỏ trống để tạo gia đình mới.</p>
+      <button type="submit" class="btn btn-primary btn-block">Tạo tài khoản</button>
     </form>
-    <p class="auth-switch">Already have an account? <a href="/login">Sign in</a></p>
+    <p class="auth-switch">Đã có tài khoản? <a href="/login">Đăng nhập</a></p>
   </section>
-  <p class="fine auth-fine">Independent clone built with Rust, htmx and Turso.</p>
+  <p class="fine auth-fine">Bản fork độc lập, viết bằng Rust, htmx và Turso.</p>
 </main>
 {% endblock %}

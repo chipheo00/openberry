@@ -3,7 +3,7 @@
 {% block app_content %}
 <div class="page-head">
   <div>
-    <h1>Settings</h1>
+    <h1>Cài đặt</h1>
     <p class="page-sub">{{ user.name }} · {{ user.email }}</p>
   </div>
 </div>
@@ -11,34 +11,34 @@
 {% if settings.error %}<div class="alert alert-error" role="alert">{{ settings.error }}</div>{% endif %}
 {% if settings.notice %}<div class="alert alert-success" role="status">{{ settings.notice }}</div>{% endif %}
 
-<div class="settings-tabs" role="tablist" aria-label="Settings sections">
-  <button type="button" class="settings-tab is-active" id="settings-tab-family" role="tab" aria-selected="true" aria-controls="settings-panel-family" data-settings-tab="family">Family</button>
-  <button type="button" class="settings-tab" id="settings-tab-tracking" role="tab" aria-selected="false" aria-controls="settings-panel-tracking" data-settings-tab="tracking" tabindex="-1">Tracking</button>
-  <button type="button" class="settings-tab" id="settings-tab-apps" role="tab" aria-selected="false" aria-controls="settings-panel-apps" data-settings-tab="apps" tabindex="-1">Apps</button>
-  <button type="button" class="settings-tab" id="settings-tab-account" role="tab" aria-selected="false" aria-controls="settings-panel-account" data-settings-tab="account" tabindex="-1">Account</button>
+<div class="settings-tabs" role="tablist" aria-label="Các mục cài đặt">
+  <button type="button" class="settings-tab is-active" id="settings-tab-family" role="tab" aria-selected="true" aria-controls="settings-panel-family" data-settings-tab="family">Gia đình</button>
+  <button type="button" class="settings-tab" id="settings-tab-tracking" role="tab" aria-selected="false" aria-controls="settings-panel-tracking" data-settings-tab="tracking" tabindex="-1">Theo dõi</button>
+  <button type="button" class="settings-tab" id="settings-tab-apps" role="tab" aria-selected="false" aria-controls="settings-panel-apps" data-settings-tab="apps" tabindex="-1">Ứng dụng</button>
+  <button type="button" class="settings-tab" id="settings-tab-account" role="tab" aria-selected="false" aria-controls="settings-panel-account" data-settings-tab="account" tabindex="-1">Tài khoản</button>
 </div>
 
 <div class="settings-panel" id="settings-panel-family" role="tabpanel" aria-labelledby="settings-tab-family" data-settings-panel="family">
   <div class="settings-grid">
     <section class="card family-card">
       <div class="card-head">
-        <h2>Family</h2>
+        <h2>Gia đình</h2>
         <span>{{ settings.members|length }} caregiver{% if settings.members|length != 1 %}s{% endif %}</span>
       </div>
       <form class="inline-form" method="post" action="/settings/family" data-settings-form>
-        <label>Family name <input type="text" name="name" value="{{ user.family_name }}" required maxlength="60"></label>
-        <button type="submit" class="btn btn-secondary">Save</button>
+        <label>Tên gia đình <input type="text" name="name" value="{{ user.family_name }}" required maxlength="60"></label>
+        <button type="submit" class="btn btn-secondary">Lưu</button>
       </form>
 
       <div class="invite-box">
-        <span class="eyebrow">Caregiver invite code</span>
+        <span class="eyebrow">Mã mời người chăm</span>
         <div class="invite-code">
           <code id="invite-code">{{ user.invite_code }}</code>
-          <button type="button" class="btn btn-small btn-lime" data-copy="#invite-code" data-copy-message="Invite code copied.">Copy code</button>
-          <button type="button" class="btn btn-small btn-secondary" data-copy="#invite-link" data-copy-message="Invite link copied.">Copy link</button>
+          <button type="button" class="btn btn-small btn-lime" data-copy="#invite-code" data-copy-message="Invite code copied.">Sao chép mã</button>
+          <button type="button" class="btn btn-small btn-secondary" data-copy="#invite-link" data-copy-message="Invite link copied.">Sao chép liên kết</button>
         </div>
         <span id="invite-link" data-origin-path="/signup?invite_code={{ user.invite_code }}" hidden></span>
-        <p class="field-hint">Share the code or link with another caregiver. They can enter it when they sign up, or join from this page.</p>
+        <p class="field-hint">Chia sẻ mã hoặc liên kết cho người chăm khác. Họ có thể nhập khi đăng ký, hoặc gia nhập từ trang này.</p>
       </div>
 
       <ul class="member-list">
@@ -46,7 +46,7 @@
         <li>
           <span class="avatar avatar-small">{{ member.initial }}</span>
           <div>
-            <strong>{{ member.name }}{% if member.is_you %} <em>you</em>{% endif %}</strong>
+            <strong>{{ member.name }}{% if member.is_you %} <em>bạn</em>{% endif %}</strong>
             <small>{{ member.email }}</small>
           </div>
         </li>
@@ -54,18 +54,18 @@
       </ul>
 
       <details class="join-details">
-        <summary>Use an invite code to join another family</summary>
+        <summary>Dùng mã mời để gia nhập gia đình khác</summary>
         <form class="inline-form" method="post" action="/settings/join">
-          <label>Invite code <input type="text" name="invite_code" placeholder="ABCD-EFGH" required minlength="8" maxlength="12" autocomplete="off"></label>
-          <button type="submit" class="btn btn-secondary">Join family</button>
+          <label>Mã mời <input type="text" name="invite_code" placeholder="ABCD-EFGH" required minlength="8" maxlength="12" autocomplete="off"></label>
+          <button type="submit" class="btn btn-secondary">Gia nhập gia đình</button>
         </form>
-        <p class="field-hint">Joining moves your account to the other family. Your children and logs stay with your current family.</p>
+        <p class="field-hint">Gia nhập sẽ chuyển tài khoản sang gia đình kia. Các bé và nhật ký ở lại gia đình hiện tại.</p>
       </details>
     </section>
 
     <section class="card children-settings-card">
       <div class="card-head">
-        <h2>Children</h2>
+        <h2>Các bé</h2>
         <span>{{ settings.children|length }}</span>
       </div>
       {% if settings.children %}
@@ -80,19 +80,19 @@
             <details class="child-edit-details">
               <summary>Edit {{ child.name }}</summary>
               <form class="inline-form" method="post" action="/children/{{ child.id }}">
-                <label>Name <input type="text" name="name" value="{{ child.name }}" required maxlength="40"></label>
-                <label>Birth date <input type="date" name="birth_date" value="{{ child.birth_date }}" required max="{{ today_date }}"></label>
+                <label>Tên <input type="text" name="name" value="{{ child.name }}" required maxlength="40"></label>
+                <label>Ngày sinh <input type="date" name="birth_date" value="{{ child.birth_date }}" required max="{{ today_date }}"></label>
                 <div class="sleep-plan-fields">
-                  <label>Day sleep goal (hours) <input type="number" name="sleep_goal_day_hours" value="{{ child.sleep_plan.day_goal_hours }}" min="0.25" max="24" step="0.25" placeholder="Default"></label>
-                  <label>Night sleep goal (hours) <input type="number" name="sleep_goal_night_hours" value="{{ child.sleep_plan.night_goal_hours }}" min="0.25" max="24" step="0.25" placeholder="Default"></label>
-                  <label>Wake window override (minutes) <input type="number" name="wake_window_override_minutes" value="{{ child.sleep_plan.wake_window_minutes }}" min="15" max="720" step="5" placeholder="Default ({{ child.sleep_plan.default_wake_window }})"></label>
+                  <label>Mục tiêu ngủ ngày (giờ) <input type="number" name="sleep_goal_day_hours" value="{{ child.sleep_plan.day_goal_hours }}" min="0.25" max="24" step="0.25" placeholder="Mặc định"></label>
+                  <label>Mục tiêu ngủ đêm (giờ) <input type="number" name="sleep_goal_night_hours" value="{{ child.sleep_plan.night_goal_hours }}" min="0.25" max="24" step="0.25" placeholder="Mặc định"></label>
+                  <label>Cửa sổ thức tuỳ chỉnh (phút) <input type="number" name="wake_window_override_minutes" value="{{ child.sleep_plan.wake_window_minutes }}" min="15" max="720" step="5" placeholder="Mặc định ({{ child.sleep_plan.default_wake_window }})"></label>
                 </div>
                 <p class="field-hint">{{ child.sleep_plan.summary }} Leave a field blank to use the age-based default.</p>
-                <button type="submit" class="btn btn-small btn-secondary">Save</button>
+                <button type="submit" class="btn btn-small btn-secondary">Lưu</button>
               </form>
               <form method="post" action="/children/{{ child.id }}/delete" class="child-delete-form" onsubmit="return confirm('Delete {{ child.name }} and all of their logs? This cannot be undone.');">
                 <p class="field-hint danger-hint">Remove {{ child.name }} and all of their logs from this family. This cannot be undone.</p>
-                <button type="submit" class="btn btn-small btn-danger">Delete child</button>
+                <button type="submit" class="btn btn-small btn-danger">Xoá bé</button>
               </form>
             </details>
           </div>
@@ -103,12 +103,12 @@
 
       <form class="form-card compact" method="post" action="/children">
         <input type="hidden" name="next" value="/settings">
-        <span class="eyebrow">Add a child</span>
+        <span class="eyebrow">Thêm bé</span>
         <div class="field-row">
-          <label>Name <input type="text" name="name" required maxlength="40" placeholder="e.g. Berry"></label>
-          <label>Birth date <input type="date" name="birth_date" required max="{{ today_date }}"></label>
+          <label>Tên <input type="text" name="name" required maxlength="40" placeholder="VD: Bơ"></label>
+          <label>Ngày sinh <input type="date" name="birth_date" required max="{{ today_date }}"></label>
         </div>
-        <button type="submit" class="btn btn-secondary">Add child</button>
+        <button type="submit" class="btn btn-secondary">Thêm bé</button>
       </form>
     </section>
   </div>
@@ -118,28 +118,28 @@
   <div class="settings-grid">
     <section class="card units-card">
       <div class="card-head">
-        <h2>Units</h2>
-        <span>Used for all logs</span>
+        <h2>Đơn vị</h2>
+        <span>Dùng cho mọi bản ghi</span>
       </div>
       <form method="post" action="/settings/units" class="unit-form" data-settings-form>
         <label class="segment">
           <input type="radio" name="units" value="imperial" {% if not settings.is_metric %}checked{% endif %}>
-          <span>Imperial (oz, lb, in, °F)</span>
+          <span>Anh (oz, lb, in, °F)</span>
         </label>
         <label class="segment">
           <input type="radio" name="units" value="metric" {% if settings.is_metric %}checked{% endif %}>
-          <span>Metric (ml, kg, cm, °C)</span>
+          <span>Hệ mét (ml, kg, cm, °C)</span>
         </label>
-        <button type="submit" class="btn btn-secondary">Save units</button>
+        <button type="submit" class="btn btn-secondary">Lưu đơn vị</button>
       </form>
     </section>
 
     <section class="card tracking-card">
       <div class="card-head">
-        <h2>What to track</h2>
-        <span>Applies to all children</span>
+        <h2>Theo dõi gì</h2>
+        <span>Áp dụng cho mọi bé</span>
       </div>
-      <p class="field-hint">Choose what your family logs. Turning something off hides its tile, totals and charts for every caregiver &mdash; logs you already saved are kept and come back if you turn it on again. Turning off sleep or nursing also cancels a timer if one is running. Every tracker is optional: you can switch them all off.</p>
+      <p class="field-hint">Chọn thứ gia đình ghi nhận. Tắt mục nào sẽ ẩn ô, tổng số và biểu đồ của mục đó với mọi người chăm &mdash; bản ghi đã lưu vẫn được giữ và hiện lại khi bật. Tắt ngủ hoặc bú mẹ cũng huỷ đồng hồ đang chạy. Mọi mục đều không bắt buộc: có thể tắt hết.</p>
       <form method="post" action="/settings/tracking" class="tracking-form" data-settings-form>
         <div class="tracking-list">
           {% for option in settings.tracking_options %}
@@ -149,49 +149,49 @@
           </label>
           {% endfor %}
         </div>
-        <button type="submit" class="btn btn-secondary">Save trackers</button>
+        <button type="submit" class="btn btn-secondary">Lưu theo dõi</button>
       </form>
     </section>
 
     <section class="card import-card card-wide">
       <div class="card-head">
-        <h2>Import from Huckleberry</h2>
-        <span>CSV export</span>
+        <h2>Nhập từ Huckleberry</h2>
+        <span>Xuất CSV</span>
       </div>
-      <p>Moving from Huckleberry? In Huckleberry, open the child's profile and choose <strong>Export tracking data as CSV</strong>. Huckleberry emails you one file per child.</p>
-      <p>Upload a file here and you'll see a preview first: counts by type, a few sample entries, duplicates, and rows that would be skipped. Nothing is saved until you confirm. Confirmed entries &mdash; sleep, nursing by side, bottles, diapers, pumping, solids, growth, medicine, temperature, and activities &mdash; are added to that child's log.</p>
-      <p>Times in the file have no time zone, so they're read in your browser's time zone. Uploading the same file again skips entries that are already logged.</p>
+      <p>Chuyển từ Huckleberry? Trong Huckleberry, mở hồ sơ bé và chọn <strong>Xuất dữ liệu theo dõi dạng CSV</strong>. Huckleberry gửi cho bạn một file cho mỗi bé.</p>
+      <p>Tải file lên đây, bạn sẽ xem trước: số lượng theo loại, vài bản ghi mẫu, bản trùng và các dòng bị bỏ. Chưa có gì được lưu cho đến khi xác nhận. Bản ghi xác nhận &mdash; ngủ, bú mẹ theo bên, bú bình, tã, hút sữa, ăn dặm, số đo, thuốc, nhiệt độ và hoạt động &mdash; sẽ thêm vào nhật ký của bé đó.</p>
+      <p>Giờ trong file không có múi giờ nên sẽ đọc theo múi giờ trình duyệt. Tải lại cùng file sẽ bỏ qua bản ghi đã có.</p>
       {% if settings.children %}
       <form class="form-card compact" method="post" action="/settings/import" enctype="multipart/form-data">
         <div class="field-row">
-          <label>Child this file belongs to
+          <label>Bé mà file này thuộc về
             <select name="child_id" required>
               {% for child in settings.children %}
               <option value="{{ child.id }}" {% if child.selected %}selected{% endif %}>{{ child.name }}</option>
               {% endfor %}
             </select>
           </label>
-          <label>Huckleberry CSV <input type="file" name="file" accept=".csv,text/csv" required></label>
+          <label>CSV Huckleberry <input type="file" name="file" accept=".csv,text/csv" required></label>
         </div>
-        <button type="submit" class="btn btn-secondary">Review import</button>
+        <button type="submit" class="btn btn-secondary">Xem lại bản nhập</button>
       </form>
       {% include "import_jobs.html" %}
       {% else %}
-      <p class="field-hint">Add a child on the Family tab first — Huckleberry exports don&rsquo;t say which child they belong to, so the import needs to know.</p>
+      <p class="field-hint">Thêm bé ở tab Gia đình trước — file Huckleberry không ghi bé nào nên lúc nhập cần biết.<</p>
       {% endif %}
     </section>
 
     <section class="card export-card">
       <div class="card-head">
-        <h2>Export data</h2>
+        <h2>Xuất dữ liệu</h2>
         <span>CSV</span>
       </div>
       {% if selected_child %}
       <p>Download {{ selected_child.name }}'s logs as a CSV file you can open in a spreadsheet.</p>
-      <p><a class="btn btn-secondary" href="/export.csv" download>Export all logs (CSV)</a></p>
-      <p class="field-hint">This exports all logs for the selected child. To export a single day, use <a href="/reports">Reports</a>.</p>
+      <p><a class="btn btn-secondary" href="/export.csv" download>Xuất toàn bộ nhật ký (CSV)</a></p>
+      <p class="field-hint">Xuất toàn bộ nhật ký của bé đang chọn. Để xuất một ngày, dùng <a href="/reports">Báo cáo</a>.</p>
       {% else %}
-      <p class="field-hint">Add a child first to export logs.</p>
+      <p class="field-hint">Thêm bé trước để xuất nhật ký.</p>
       {% endif %}
     </section>
   </div>
@@ -201,17 +201,17 @@
   <div class="settings-grid">
     <section class="card connections-card">
       <div class="card-head">
-        <h2>Connected AI apps</h2>
+        <h2>App AI đã kết nối</h2>
         <span>MCP</span>
       </div>
-      <p>Let Claude, ChatGPT or another AI assistant log and read OpenBerry entries. Add a custom MCP connector in the app with this server's URL:</p>
+      <p>Để Claude, ChatGPT hoặc trợ lý AI khác ghi và đọc OpenBerry. Thêm MCP connector tuỳ chỉnh trong app với URL server này:<</p>
       <div class="invite-box">
-        <span class="eyebrow">MCP server URL</span>
+        <span class="eyebrow">URL MCP server</span>
         <div class="invite-code">
           <code id="mcp-url">{{ mcp_url }}</code>
-          <button type="button" class="btn btn-small btn-lime" data-copy="#mcp-url" data-copy-message="MCP URL copied.">Copy URL</button>
+          <button type="button" class="btn btn-small btn-lime" data-copy="#mcp-url" data-copy-message="MCP URL copied.">Sao chép URL</button>
         </div>
-        <p class="field-hint">You'll sign in here once to approve access. Revoking disconnects the app immediately.</p>
+        <p class="field-hint">Bạn đăng nhập một lần để duyệt quyền. Thu hồi sẽ ngắt kết nối app ngay lập tức.</p>
       </div>
       {% if settings.connections %}
       <ul class="member-list">
@@ -222,24 +222,24 @@
             <small>{{ connection.detail }}</small>
           </span>
           <form method="post" action="/settings/connections/{{ connection.id }}/revoke">
-            <button type="submit" class="btn btn-ghost">Revoke</button>
+            <button type="submit" class="btn btn-ghost">Thu hồi</button>
           </form>
         </li>
         {% endfor %}
       </ul>
       {% else %}
-      <p class="field-hint">No AI apps are connected yet.</p>
+      <p class="field-hint">Chưa có app AI nào kết nối.</p>
       {% endif %}
     </section>
 
     <section class="card install-card">
       <div class="card-head">
-        <h2>Install the app</h2>
+        <h2>Cài ứng dụng</h2>
         <span>PWA</span>
       </div>
-      <p>Add OpenBerry to your home screen. Timers can start offline; saving an entry needs a connection.</p>
-      <button type="button" class="btn btn-primary" id="install-btn" hidden>Install OpenBerry</button>
-      <p class="field-hint" id="install-hint">On iPhone or iPad: tap Share, then “Add to Home Screen”. On Android or desktop Chrome: open the browser menu and choose “Install app”.</p>
+      <p>Thêm OpenBerry vào màn hình chính. Có thể bấm giờ khi ngoại tuyến; lưu bản ghi cần kết nối.</p>
+      <button type="button" class="btn btn-primary" id="install-btn" hidden>Cài OpenBerry</button>
+      <p class="field-hint" id="install-hint">Trên iPhone/iPad: chạm Chia sẻ, rồi “Thêm vào Màn hình chính”. Trên Android hoặc Chrome máy tính: mở menu trình duyệt và chọn “Cài ứng dụng”.</p>
     </section>
   </div>
 </div>
@@ -248,41 +248,41 @@
   <div class="settings-grid">
     <section class="card account-card">
       <div class="card-head">
-        <h2>Account</h2>
+        <h2>Tài khoản</h2>
         <span>{{ user.email }}</span>
       </div>
       <form class="inline-form" method="post" action="/settings/name" data-settings-form>
-        <label>Your name <input type="text" name="name" value="{{ user.name }}" required maxlength="60" autocomplete="name"></label>
-        <button type="submit" class="btn btn-secondary">Save</button>
+        <label>Tên bạn <input type="text" name="name" value="{{ user.name }}" required maxlength="60" autocomplete="name"></label>
+        <button type="submit" class="btn btn-secondary">Lưu</button>
       </form>
       <div class="invite-box">
-        <span class="eyebrow">Change password</span>
+        <span class="eyebrow">Đổi mật khẩu</span>
         <form class="auth-form" method="post" action="/settings/password">
-          <label>Current password <input type="password" name="current_password" required autocomplete="current-password"></label>
-          <label>New password <input type="password" name="new_password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters"></label>
-          <label>Confirm new password <input type="password" name="confirm_password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
-          <button type="submit" class="btn btn-secondary">Change password</button>
+          <label>Mật khẩu hiện tại <input type="password" name="current_password" required autocomplete="current-password"></label>
+          <label>Mật khẩu mới <input type="password" name="new_password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Ít nhất 8 ký tự"></label>
+          <label>Xác nhận mật khẩu mới <input type="password" name="confirm_password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+          <button type="submit" class="btn btn-secondary">Đổi mật khẩu</button>
         </form>
-        <p class="field-hint">Changing your password signs out your other devices.</p>
+        <p class="field-hint">Đổi mật khẩu sẽ đăng xuất các thiết bị khác của bạn.</p>
       </div>
       <form method="post" action="/logout" class="account-signout">
-        <button type="submit" class="btn btn-ghost">Sign out</button>
+        <button type="submit" class="btn btn-ghost">Đăng xuất</button>
       </form>
     </section>
 
     <section class="card danger-card">
       <div class="card-head">
-        <h2>Delete account</h2>
-        <span>Permanent</span>
+        <h2>Xoá tài khoản</h2>
+        <span>Vĩnh viễn</span>
       </div>
-      <p class="field-hint">If you are the only caregiver, deleting your account also deletes your family, children and all logs. If another caregiver still uses this family, only your account is removed and their logs stay.</p>
+      <p class="field-hint">Nếu bạn là người chăm duy nhất, xoá tài khoản cũng xoá gia đình, các bé và toàn bộ nhật ký. Nếu còn người khác trong gia đình, chỉ tài khoản của bạn bị xoá, nhật ký của họ vẫn giữ.</p>
       <form class="auth-form" method="post" action="/settings/account/delete">
-        <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
-        <button type="submit" class="btn btn-danger">Delete account</button>
+        <label>Mật khẩu <input type="password" name="password" required autocomplete="current-password"></label>
+        <button type="submit" class="btn btn-danger">Xoá tài khoản</button>
       </form>
     </section>
   </div>
 </div>
 
-<button type="button" id="settings-floating-save" class="btn btn-primary floating-save" hidden>Save changes</button>
+<button type="button" id="settings-floating-save" class="btn btn-primary floating-save" hidden>Lưu thay đổi</button>
 {% endblock %}
