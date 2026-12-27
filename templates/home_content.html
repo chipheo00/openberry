@@ -29,6 +29,29 @@
   </section>
   {% endif %}
 
+  {% if home.tracking.sleep and home.tracking.feeds %}
+  <section class="easy-card phase-{{ home.easy.phase }}">
+    <div class="easy-head">
+      <span class="pill pill-dark">{{ home.easy.cycle_label }}</span>
+      <span class="easy-credit">Eat → Activity → Sleep → You</span>
+    </div>
+    <h2 class="easy-headline">{{ home.easy.headline }}</h2>
+    <p class="easy-sub">{{ home.easy.subline }}</p>
+    <ol class="easy-steps">
+      {% for step in home.easy.steps %}
+      <li class="easy-step {% if step.done %}is-done{% endif %}{% if step.active %} is-active{% endif %}" data-step="{{ step.key }}">
+        <span class="easy-dot" aria-hidden="true"></span>
+        <span class="easy-step-body">
+          <strong>{{ step.title }}</strong>
+          <small>{{ step.hint }}</small>
+        </span>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="easy-source">{{ home.easy.source }}</p>
+  </section>
+  {% endif %}
+
   <div class="home-grid">
     <div class="home-main">
       <div class="section-head">

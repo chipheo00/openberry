@@ -64,16 +64,16 @@ pub fn format_duration_short(seconds: i64) -> String {
     let seconds = seconds.max(0);
     let minutes = seconds / 60;
     if minutes < 1 {
-        return "<1m".to_string();
+        return "<1p".to_string();
     }
     let hours = minutes / 60;
     let rem_minutes = minutes % 60;
     if hours > 0 && rem_minutes > 0 {
-        format!("{hours}h {rem_minutes}m")
+        format!("{hours}g {rem_minutes}p")
     } else if hours > 0 {
-        format!("{hours}h")
+        format!("{hours}g")
     } else {
-        format!("{rem_minutes}m")
+        format!("{rem_minutes}p")
     }
 }
 
@@ -83,34 +83,34 @@ pub fn format_minutes_short(minutes: i64) -> String {
     let hours = minutes / 60;
     let rem_minutes = minutes % 60;
     if hours > 0 && rem_minutes > 0 {
-        format!("{hours}h {rem_minutes}m")
+        format!("{hours}g {rem_minutes}p")
     } else if hours > 0 {
-        format!("{hours}h")
+        format!("{hours}g")
     } else {
-        format!("{rem_minutes}m")
+        format!("{rem_minutes}p")
     }
 }
 
 pub fn time_ago(ts: i64, now: i64) -> String {
     let diff = (now - ts).max(0);
     if diff < 45 {
-        return "just now".to_string();
+        return "vừa xong".to_string();
     }
     if diff < 3600 {
-        return format!("{}m ago", (diff / 60).max(1));
+        return format!("{} phút trước", (diff / 60).max(1));
     }
     if diff < 86400 {
         let hours = diff / 3600;
         let minutes = (diff % 3600) / 60;
         if minutes > 0 {
-            format!("{hours}h {minutes}m ago")
+            format!("{hours}giờ {minutes}phút trước")
         } else {
-            format!("{hours}h ago")
+            format!("{hours}giờ trước")
         }
     } else if diff < 86400 * 7 {
-        format!("{}d ago", diff / 86400)
+        format!("{} ngày trước", diff / 86400)
     } else {
-        format!("{}w ago", diff / (86400 * 7))
+        format!("{} tuần trước", diff / (86400 * 7))
     }
 }
 
@@ -367,18 +367,18 @@ pub fn age_days(birth_date: &str, today: NaiveDate) -> i64 {
 pub fn age_label(birth_date: &str, today: NaiveDate) -> String {
     let days = age_days(birth_date, today);
     if days == 0 {
-        return "Born today".to_string();
+        return "Sinh hôm nay".to_string();
     }
     if days < 14 {
-        return format!("{days} days old");
+        return format!("{days} ngày tuổi");
     }
     if days < 60 {
         let weeks = days / 7;
         let rem = days % 7;
         return if rem > 0 {
-            format!("{weeks} wk {rem} d old")
+            format!("{weeks} tuần {rem} ngày")
         } else {
-            format!("{weeks} wk old")
+            format!("{weeks} tuần tuổi")
         };
     }
     if days < 730 {
@@ -387,18 +387,18 @@ pub fn age_label(birth_date: &str, today: NaiveDate) -> String {
         let rem_days = (days - used).max(0);
         let weeks = rem_days / 7;
         return if weeks > 0 {
-            format!("{months} mo {weeks} wk old")
+            format!("{months} tháng {weeks} tuần")
         } else {
-            format!("{months} mo old")
+            format!("{months} tháng tuổi")
         };
     }
     let years = days / 365;
     let rem_days = days % 365;
     let months = rem_days / 30;
     if months > 0 {
-        format!("{years} yr {months} mo old")
+        format!("{years} tuổi {months} tháng")
     } else {
-        format!("{years} yr old")
+        format!("{years} tuổi")
     }
 }
 
@@ -437,13 +437,13 @@ pub fn sleep_plan_form(child: &Child, today: NaiveDate) -> SleepPlanForm {
     let default_window = wake_window_minutes(age_days(&child.birth_date, today));
     let mut parts = Vec::new();
     if let Some(minutes) = child.sleep_goal_day_minutes {
-        parts.push(format!("day goal {}", format_minutes_short(minutes)));
+        parts.push(format!("mục tiêu ngày {}", format_minutes_short(minutes)));
     }
     if let Some(minutes) = child.sleep_goal_night_minutes {
-        parts.push(format!("night goal {}", format_minutes_short(minutes)));
+        parts.push(format!("mục tiêu đêm {}", format_minutes_short(minutes)));
     }
     if let Some(minutes) = child.wake_window_override_minutes {
-        parts.push(format!("wake window {}", format_minutes_short(minutes)));
+        parts.push(format!("cửa sổ thức {}", format_minutes_short(minutes)));
     }
     let is_custom = !parts.is_empty();
     let default_label = format_minutes_short(default_window);
@@ -462,14 +462,14 @@ pub fn sleep_plan_form(child: &Child, today: NaiveDate) -> SleepPlanForm {
             .unwrap_or_default(),
         default_wake_window: default_label.clone(),
         status_label: if is_custom {
-            "Custom sleep plan".to_string()
+            "Kế hoạch giấc ngủ riêng".to_string()
         } else {
-            "Using age-based default".to_string()
+            "Dùng mặc định theo tuổi".to_string()
         },
         summary: if is_custom {
-            format!("Custom: {}.", parts.join(" · "))
+            format!("Tùy chỉnh: {}.", parts.join(" · "))
         } else {
-            format!("Using the age-based default wake window ({default_label}).")
+            format!("Dùng cửa sổ thức mặc định theo tuổi ({default_label}).")
         },
     }
 }
@@ -481,9 +481,9 @@ fn parse_goal_hours(raw: &str, label: &str) -> Result<Option<i64>, String> {
     }
     let hours: f64 = raw
         .parse()
-        .map_err(|_| format!("{label} must be a number of hours."))?;
+        .map_err(|_| format!("{label} phải là số giờ."))?;
     if !hours.is_finite() || hours <= 0.0 || hours > 24.0 {
-        return Err(format!("{label} must be more than 0 and at most 24 hours."));
+        return Err(format!("{label} phải lớn hơn 0 và không quá 24 giờ."));
     }
     Ok(Some((hours * 60.0).round() as i64))
 }
@@ -495,9 +495,9 @@ fn parse_wake_window(raw: &str) -> Result<Option<i64>, String> {
     }
     let minutes: i64 = raw
         .parse()
-        .map_err(|_| "Wake window must be a whole number of minutes.".to_string())?;
+        .map_err(|_| "Cửa sổ thức phải là số phút nguyên.".to_string())?;
     if !(15..=720).contains(&minutes) {
-        return Err("Wake window must be between 15 and 720 minutes.".to_string());
+        return Err("Cửa sổ thức phải từ 15 đến 720 phút.".to_string());
     }
     Ok(Some(minutes))
 }
@@ -510,8 +510,8 @@ pub fn parse_sleep_plan(
     wake_minutes: &str,
 ) -> Result<SleepPlan, String> {
     Ok(SleepPlan {
-        day_goal_minutes: parse_goal_hours(day_hours, "Day sleep goal")?,
-        night_goal_minutes: parse_goal_hours(night_hours, "Night sleep goal")?,
+        day_goal_minutes: parse_goal_hours(day_hours, "Mục tiêu ngủ ngày")?,
+        night_goal_minutes: parse_goal_hours(night_hours, "Mục tiêu ngủ đêm")?,
         wake_window_override_minutes: parse_wake_window(wake_minutes)?,
     })
 }
@@ -544,31 +544,31 @@ pub fn wake_window_minutes(age_days: i64) -> i64 {
 
 pub fn nap_guidance(age_days: i64) -> &'static str {
     if age_days < 90 {
-        "4–5 naps a day"
+        "4–5 giấc/ngày"
     } else if age_days < 180 {
-        "3–4 naps a day"
+        "3–4 giấc/ngày"
     } else if age_days < 270 {
-        "2–3 naps a day"
+        "2–3 giấc/ngày"
     } else if age_days < 547 {
-        "2 naps a day"
+        "2 giấc/ngày"
     } else if age_days < 1095 {
-        "1 nap a day"
+        "1 giấc/ngày"
     } else {
-        "1 quiet time a day"
+        "1 giờ nghỉ yên tĩnh/ngày"
     }
 }
 
 pub fn typical_sleep_range(age_days: i64) -> &'static str {
     if age_days < 90 {
-        "14–17 hours a day"
+        "14–17 giờ/ngày"
     } else if age_days < 365 {
-        "12–16 hours a day"
+        "12–16 giờ/ngày"
     } else if age_days < 547 {
-        "11–14 hours a day"
+        "11–14 giờ/ngày"
     } else if age_days < 1095 {
-        "11–14 hours a day"
+        "11–14 giờ/ngày"
     } else {
-        "10–13 hours a day"
+        "10–13 giờ/ngày"
     }
 }
 
@@ -659,18 +659,18 @@ pub fn sweetspot_with_window(
     let (baseline, source, window_label, adjusted) = match custom_window {
         Some(minutes) => (
             minutes * 60,
-            "custom wake window".to_string(),
-            "Custom wake window".to_string(),
+            "thời gian thức tùy chỉnh".to_string(),
+            "Thời gian thức tùy chỉnh".to_string(),
             minutes * 60,
         ),
         None => {
             let baseline = wake_window_minutes(age_days) * 60;
             let source = match observed {
                 Some((_, count)) => format!(
-                    "age and {count} recent wake window{}",
+                    "theo tuổi và {count} khoảng thức gần đây{}",
                     if count == 1 { "" } else { "s" }
                 ),
-                None => "age only".to_string(),
+                None => "chỉ theo tuổi".to_string(),
             };
             let adjusted = match observed {
                 Some((avg, count)) => {
@@ -684,7 +684,7 @@ pub fn sweetspot_with_window(
             (
                 baseline,
                 source,
-                "Typical wake window".to_string(),
+                "Thời gian thức điển hình".to_string(),
                 adjusted,
             )
         }
@@ -693,8 +693,8 @@ pub fn sweetspot_with_window(
 
     let mut view = SweetSpotView {
         status: "none".to_string(),
-        headline: "No prediction yet".to_string(),
-        subline: "Log a sleep and SweetSpot will estimate the next nap from it.".to_string(),
+        headline: "Chưa có dự đoán".to_string(),
+        subline: "Ghi một giấc ngủ, SweetSpot sẽ ước lượng giấc tiếp theo.".to_string(),
         detail: format!("{window_label} at this age: {typical_window}."),
         ring_label: format_duration_short(baseline),
         progress: 0,
@@ -716,17 +716,17 @@ pub fn sweetspot_with_window(
             0
         };
         view.status = "asleep".to_string();
-        view.headline = format!("Asleep for {}", format_duration_short(elapsed));
+        view.headline = format!("Đã ngủ {}", format_duration_short(elapsed));
         view.subline = if remaining > 0 {
-            format!("Usually wakes around {}", format_time(wake_at, offset))
+            format!("Thường dậy khoảng {}", format_time(wake_at, offset))
         } else {
-            format!("Was expected to wake at {}", format_time(wake_at, offset))
+            format!("Đã quá giờ dậy dự kiến {}", format_time(wake_at, offset))
         };
-        view.detail = format!("Fell asleep at {} · {source}.", format_time(start, offset));
+        view.detail = format!("Ngủ lúc {} · {source}.", format_time(start, offset));
         view.ring_label = if remaining > 0 {
             format_duration_short(remaining)
         } else {
-            "wake".to_string()
+            "dậy".to_string()
         };
         view.progress = progress;
         return view;
@@ -755,7 +755,7 @@ pub fn sweetspot_with_window(
         .unwrap_or(0);
     view.progress = progress;
     view.detail = format!(
-        "Last sleep: {} · Last wake at {} · {source}.",
+        "Giấc trước: {} · Dậy lúc {} · {source}.",
         format_duration_short(last_sleep_len),
         format_time(last_wake, offset)
     );
@@ -764,26 +764,26 @@ pub fn sweetspot_with_window(
         let minutes = ((remaining + 59) / 60).max(1);
         view.status = "waiting".to_string();
         view.headline = if remaining < 3600 {
-            format!("In {minutes} min")
+            format!("Sau {minutes} phút")
         } else {
-            format!("In {}", format_duration_short(remaining))
+            format!("Sau {}", format_duration_short(remaining))
         };
         let target_hour = local_dt(target, offset).hour();
         let label = if target_hour >= 19 || target_hour < 5 {
-            "Bedtime near"
+            "Đến giờ ngủ đêm khoảng"
         } else {
-            "Nap time near"
+            "Đến giờ ngủ trưa khoảng"
         };
         view.subline = format!("{label} {}", format_time(target, offset));
         view.ring_label = format_duration_short(remaining);
     } else {
         view.status = "open".to_string();
-        view.headline = "Sleep window is open".to_string();
+        view.headline = "Đang trong cửa sổ ngủ".to_string();
         view.subline = format!(
-            "Opened {}. Watch for tired signs.",
+            "Mở {}. Để ý dấu hiệu buồn ngủ.",
             time_ago(target, now)
         );
-        view.ring_label = "now".to_string();
+        view.ring_label = "bây giờ".to_string();
     }
     view
 }
@@ -800,18 +800,18 @@ pub struct EventText {
 
 fn diaper_label(subtype: Option<&str>) -> String {
     match subtype.unwrap_or("") {
-        "wet" => "Wet".to_string(),
-        "dirty" => "Dirty".to_string(),
-        "both" => "Wet + dirty".to_string(),
-        _ => "Diaper".to_string(),
+        "wet" => "Tiểu".to_string(),
+        "dirty" => "Ỉa".to_string(),
+        "both" => "Tiêu + ỉa".to_string(),
+        _ => "Tã".to_string(),
     }
 }
 
 fn bottle_label(subtype: Option<&str>) -> Option<&'static str> {
     match subtype.unwrap_or("") {
-        "breast_milk" => Some("Breast milk"),
-        "formula" => Some("Formula"),
-        "mixed" => Some("Mixed"),
+        "breast_milk" => Some("Sữa mẹ"),
+        "formula" => Some("Sữa công thức"),
+        "mixed" => Some("Pha trộn"),
         _ => None,
     }
 }
@@ -820,17 +820,17 @@ fn nursing_parts(event: &Event) -> String {
     let left = event.left_minutes.unwrap_or(0);
     let right = event.right_minutes.unwrap_or(0);
     match (left > 0, right > 0) {
-        (true, true) => format!("L {left}m · R {right}m"),
-        (true, false) => format!("L {left}m"),
-        (false, true) => format!("R {right}m"),
-        (false, false) => "Nursing".to_string(),
+        (true, true) => format!("T {left}p · P {right}p"),
+        (true, false) => format!("T {left}p"),
+        (false, true) => format!("P {right}p"),
+        (false, false) => "Bú mẹ".to_string(),
     }
 }
 
 pub fn describe_event(event: &Event, metric: bool, offset: i32) -> EventText {
     match event.kind.as_str() {
         "sleep" => {
-            let title = "Sleep".to_string();
+            let title = "Ngủ".to_string();
             let summary = match event.ended_at {
                 Some(end) => {
                     let duration = format_duration_short(end - event.started_at);
@@ -841,7 +841,7 @@ pub fn describe_event(event: &Event, metric: bool, offset: i32) -> EventText {
                         duration
                     )
                 }
-                None => format!("Asleep · started {}", format_time(event.started_at, offset)),
+                None => format!("Đang ngủ · bắt đầu {}", format_time(event.started_at, offset)),
             };
             EventText { title, summary }
         }
@@ -849,12 +849,12 @@ pub fn describe_event(event: &Event, metric: bool, offset: i32) -> EventText {
             let total: i64 = event.left_minutes.unwrap_or(0) + event.right_minutes.unwrap_or(0);
             let parts = nursing_parts(event);
             let summary = if total > 0 {
-                format!("{parts} · {total} min total")
+                format!("{parts} · tổng {total} phút")
             } else {
                 parts
             };
             EventText {
-                title: "Nursing".to_string(),
+                title: "Bú mẹ".to_string(),
                 summary,
             }
         }
@@ -867,15 +867,15 @@ pub fn describe_event(event: &Event, metric: bool, offset: i32) -> EventText {
                 parts.push(volume_ml_text(ml, metric));
             }
             if parts.is_empty() {
-                parts.push("Bottle".to_string());
+                parts.push("Bú bình".to_string());
             }
             EventText {
-                title: "Bottle".to_string(),
+                title: "Bú bình".to_string(),
                 summary: parts.join(" · "),
             }
         }
         "diaper" => EventText {
-            title: "Diaper".to_string(),
+            title: "Tã".to_string(),
             summary: diaper_label(event.subtype.as_deref()),
         },
         "pumping" => {
@@ -885,41 +885,41 @@ pub fn describe_event(event: &Event, metric: bool, offset: i32) -> EventText {
             }
             if let Some(minutes) = event.duration_minutes {
                 if minutes > 0 {
-                    parts.push(format!("{minutes} min"));
+                    parts.push(format!("{minutes} phút"));
                 }
             }
             if parts.is_empty() {
-                parts.push("Pumping".to_string());
+                parts.push("Hút sữa".to_string());
             }
             EventText {
-                title: "Pumping".to_string(),
+                title: "Hút sữa".to_string(),
                 summary: parts.join(" · "),
             }
         }
         "solids" => EventText {
-            title: "Solids".to_string(),
+            title: "Ăn dặm".to_string(),
             summary: event
                 .label
                 .clone()
                 .filter(|label| !label.trim().is_empty())
-                .unwrap_or_else(|| "Meal".to_string()),
+                .unwrap_or_else(|| "Bữa ăn".to_string()),
         },
         "growth" => {
             let mut parts = Vec::new();
             if let Some(grams) = event.weight_g {
-                parts.push(format!("Weight {}", weight_text(grams, metric)));
+                parts.push(format!("Cân nặng {}", weight_text(grams, metric)));
             }
             if let Some(mm) = event.height_mm {
-                parts.push(format!("Height {}", length_text(mm, metric)));
+                parts.push(format!("Chiều cao {}", length_text(mm, metric)));
             }
             if let Some(mm) = event.head_mm {
-                parts.push(format!("Head {}", length_text(mm, metric)));
+                parts.push(format!("Vòng đầu {}", length_text(mm, metric)));
             }
             if parts.is_empty() {
-                parts.push("Growth check".to_string());
+                parts.push("Đo tăng trưởng".to_string());
             }
             EventText {
-                title: "Growth".to_string(),
+                title: "Sự phát triển".to_string(),
                 summary: parts.join(" · "),
             }
         }
@@ -932,38 +932,38 @@ pub fn describe_event(event: &Event, metric: bool, offset: i32) -> EventText {
                 parts.push(dose.to_string());
             }
             if parts.is_empty() {
-                parts.push("Medicine".to_string());
+                parts.push("Thuốc".to_string());
             }
             EventText {
-                title: "Medicine".to_string(),
+                title: "Thuốc".to_string(),
                 summary: parts.join(" · "),
             }
         }
         "temperature" => EventText {
-            title: "Temperature".to_string(),
+            title: "Nhiệt độ".to_string(),
             summary: event
                 .temperature_c
                 .map(|temp| temperature_text(temp, metric))
-                .unwrap_or_else(|| "Temperature".to_string()),
+                .unwrap_or_else(|| "Nhiệt độ".to_string()),
         },
         "milestone" => EventText {
-            title: "Milestone".to_string(),
+            title: "Bé đạt được".to_string(),
             summary: event
                 .label
                 .clone()
                 .filter(|label| !label.trim().is_empty())
-                .unwrap_or_else(|| "A new milestone".to_string()),
+                .unwrap_or_else(|| "Một bước phát triển mới".to_string()),
         },
         "activity" => EventText {
-            title: "Activity".to_string(),
+            title: "Chơi".to_string(),
             summary: event
                 .label
                 .clone()
                 .filter(|label| !label.trim().is_empty())
-                .unwrap_or_else(|| "Activity".to_string()),
+                .unwrap_or_else(|| "Chơi".to_string()),
         },
         _ => EventText {
-            title: "Log".to_string(),
+            title: "Nhật ký".to_string(),
             summary: event.label.clone().unwrap_or_default(),
         },
     }
@@ -976,7 +976,7 @@ pub fn when_label(event: &Event, offset: i32, now: i64) -> String {
     if event_date == today {
         format!("{time} · {}", time_ago(event.started_at, now))
     } else if Some(event_date) == today.pred_opt() {
-        format!("Yesterday {time}")
+        format!("Hôm qua {time}")
     } else {
         format!("{}, {time}", event_date.format("%b %-d"))
     }
@@ -1011,7 +1011,7 @@ fn utc_rfc3339(ts: i64) -> String {
 /// and human-readable summaries alongside the UTC timestamps.
 pub fn events_csv(events: &[Event], offset: i32, metric: bool) -> String {
     let mut out = String::from(
-        "Date,Time,Type,Title,Summary,Note,Caregiver,Started (UTC),Ended (UTC)\n",
+        "Ngày,Giờ,Loại,Tiêu đề,Tóm tắt,Ghi chú,Người chăm,Bắt đầu (UTC),Kết thúc (UTC)\n",
     );
     for event in events {
         let text = describe_event(event, metric, offset);
@@ -1061,7 +1061,7 @@ pub struct TileView {
 
 pub fn tile_summary(kind: &str, latest: Option<&Event>, now: i64, metric: bool) -> String {
     let Some(event) = latest else {
-        return "Tap to log".to_string();
+        return "Chạm để ghi".to_string();
     };
     let ago = time_ago(event.started_at, now);
     match kind {
@@ -1069,13 +1069,13 @@ pub fn tile_summary(kind: &str, latest: Option<&Event>, now: i64, metric: bool) 
             let left = event.left_minutes.unwrap_or(0);
             let right = event.right_minutes.unwrap_or(0);
             let parts = if left > 0 && right > 0 {
-                format!("L {left}m · R {right}m")
+                format!("T {left}p · P {right}p")
             } else if left > 0 {
-                format!("L {left}m")
+                format!("T {left}p")
             } else if right > 0 {
-                format!("R {right}m")
+                format!("P {right}p")
             } else {
-                "Nursing".to_string()
+                "Bú mẹ".to_string()
             };
             format!("{parts} · {ago}")
         }
@@ -1083,7 +1083,7 @@ pub fn tile_summary(kind: &str, latest: Option<&Event>, now: i64, metric: bool) 
             let volume = event
                 .amount_ml
                 .map(|ml| volume_ml_text(ml, metric))
-                .unwrap_or_else(|| "Bottle".to_string());
+                .unwrap_or_else(|| "Bú bình".to_string());
             format!("{volume} · {ago}")
         }
         "diaper" => format!("{} · {ago}", diaper_label(event.subtype.as_deref())),
@@ -1091,9 +1091,9 @@ pub fn tile_summary(kind: &str, latest: Option<&Event>, now: i64, metric: bool) 
             let value = if let Some(ml) = event.amount_ml {
                 volume_ml_text(ml, metric)
             } else if let Some(minutes) = event.duration_minutes {
-                format!("{minutes} min")
+                format!("{minutes} phút")
             } else {
-                "Pumping".to_string()
+                "Hút sữa".to_string()
             };
             format!("{value} · {ago}")
         }
@@ -1102,7 +1102,7 @@ pub fn tile_summary(kind: &str, latest: Option<&Event>, now: i64, metric: bool) 
                 .label
                 .as_deref()
                 .filter(|value| !value.trim().is_empty())
-                .unwrap_or("Meal");
+                .unwrap_or("Bữa ăn");
             format!("{foods} · {ago}")
         }
         "growth" => {
@@ -1113,7 +1113,7 @@ pub fn tile_summary(kind: &str, latest: Option<&Event>, now: i64, metric: bool) 
             } else if let Some(mm) = event.head_mm {
                 length_text(mm, metric)
             } else {
-                "Growth check".to_string()
+                "Đo tăng trưởng".to_string()
             };
             format!("{measure} · {ago}")
         }
@@ -1122,14 +1122,14 @@ pub fn tile_summary(kind: &str, latest: Option<&Event>, now: i64, metric: bool) 
                 .label
                 .as_deref()
                 .filter(|value| !value.trim().is_empty())
-                .unwrap_or("Medicine");
+                .unwrap_or("Thuốc");
             format!("{name} · {ago}")
         }
         "temperature" => {
             let temp = event
                 .temperature_c
                 .map(|value| temperature_text(value, metric))
-                .unwrap_or_else(|| "Temperature".to_string());
+                .unwrap_or_else(|| "Nhiệt độ".to_string());
             format!("{temp} · {ago}")
         }
         "milestone" => {
@@ -1137,7 +1137,7 @@ pub fn tile_summary(kind: &str, latest: Option<&Event>, now: i64, metric: bool) 
                 .label
                 .as_deref()
                 .filter(|value| !value.trim().is_empty())
-                .unwrap_or("Milestone");
+                .unwrap_or("Bé đạt được");
             format!("{label} · {ago}")
         }
         _ => ago,
@@ -1237,15 +1237,15 @@ where
         Some((previous, previous_at)) => {
             let when = local_dt(previous_at, offset).format("%b %-d").to_string();
             if value == previous {
-                format!("No change since {when}")
+                format!("Không đổi từ {when}")
             } else {
                 match delta_text(value - previous, metric) {
-                    Some(text) => format!("{text} since {when}"),
-                    None => format!("No change since {when}"),
+                    Some(text) => format!("{text} từ {when}"),
+                    None => format!("Không đổi từ {when}"),
                 }
             }
         }
-        None => "First measurement".to_string(),
+        None => "Lần đo đầu".to_string(),
     };
     Some(GrowthMetric {
         label: label.to_string(),
@@ -1259,7 +1259,7 @@ where
 pub fn growth_summary(events: &[Event], metric: bool, offset: i32) -> GrowthSummary {
     let mut metrics = Vec::new();
     if let Some(weight) = growth_metric(
-        "Weight",
+        "Cân nặng",
         events,
         |event| event.weight_g,
         weight_text,
@@ -1270,7 +1270,7 @@ pub fn growth_summary(events: &[Event], metric: bool, offset: i32) -> GrowthSumm
         metrics.push(weight);
     }
     if let Some(height) = growth_metric(
-        "Height",
+        "Chiều cao",
         events,
         |event| event.height_mm,
         length_text,
@@ -1281,7 +1281,7 @@ pub fn growth_summary(events: &[Event], metric: bool, offset: i32) -> GrowthSumm
         metrics.push(height);
     }
     if let Some(head) = growth_metric(
-        "Head",
+        "Vòng đầu",
         events,
         |event| event.head_mm,
         length_text,
@@ -1294,7 +1294,7 @@ pub fn growth_summary(events: &[Event], metric: bool, offset: i32) -> GrowthSumm
     let mut charts = Vec::new();
     if let Some(chart) = growth_chart(
         "weight",
-        "Weight",
+        "Cân nặng",
         events,
         |event| event.weight_g,
         weight_text,
@@ -1305,7 +1305,7 @@ pub fn growth_summary(events: &[Event], metric: bool, offset: i32) -> GrowthSumm
     }
     if let Some(chart) = growth_chart(
         "height",
-        "Height",
+        "Chiều cao",
         events,
         |event| event.height_mm,
         length_text,
@@ -1316,7 +1316,7 @@ pub fn growth_summary(events: &[Event], metric: bool, offset: i32) -> GrowthSumm
     }
     if let Some(chart) = growth_chart(
         "head",
-        "Head",
+        "Vòng đầu",
         events,
         |event| event.head_mm,
         length_text,
@@ -1473,7 +1473,7 @@ pub fn day_night_sleep_secs(events: &[Event], day_start: i64, now: i64) -> (i64,
 pub fn sleep_goal_line(child: &Child, day_secs: i64, night_secs: i64) -> Option<String> {
     let duration = |secs: i64| {
         if secs <= 0 {
-            "0m".to_string()
+            "0p".to_string()
         } else {
             format_duration_short(secs)
         }
@@ -1481,14 +1481,14 @@ pub fn sleep_goal_line(child: &Child, day_secs: i64, night_secs: i64) -> Option<
     let mut parts = Vec::new();
     if let Some(goal) = child.sleep_goal_day_minutes {
         parts.push(format!(
-            "Day sleep {} of {} goal",
+            "Ngủ ngày {} / mục tiêu {}",
             duration(day_secs),
             format_minutes_short(goal)
         ));
     }
     if let Some(goal) = child.sleep_goal_night_minutes {
         parts.push(format!(
-            "Night sleep {} of {} goal",
+            "Ngủ đêm {} / mục tiêu {}",
             duration(night_secs),
             format_minutes_short(goal)
         ));
@@ -1551,36 +1551,36 @@ pub fn today_summary_text(
     tracking: &TrackingFlags,
 ) -> String {
     let mut lines = Vec::new();
-    lines.push(format!("👶 {child_name} — Today so far ({date_label})"));
+    lines.push(format!("👶 {child_name} — Hôm nay ({date_label})"));
     if tracking.sleep {
-        lines.push(format!("😴 Sleep: {} ({})", summary.sleep, summary.sleep_hint));
+        lines.push(format!("😴 Ngủ: {} ({})", summary.sleep, summary.sleep_hint));
     }
     if tracking.feeds {
-        lines.push(format!("🍼 Feeds: {} ({})", summary.feeds, summary.feeds_hint));
+        lines.push(format!("🍼 Bú: {} ({})", summary.feeds, summary.feeds_hint));
     }
     if tracking.diaper {
-        lines.push(format!("🧷 Diapers: {} ({})", summary.diapers, summary.diapers_hint));
+        lines.push(format!("🧷 Tã: {} ({})", summary.diapers, summary.diapers_hint));
     }
     if tracking.pumping {
-        lines.push(format!("🥛 Pumping: {} ({})", summary.pumping, summary.pumping_hint));
+        lines.push(format!("🥛 Hút sữa: {} ({})", summary.pumping, summary.pumping_hint));
     }
     if tracking.solids {
-        lines.push(format!("🥣 Solids: {} ({})", summary.solids, summary.solids_hint));
+        lines.push(format!("🥣 Ăn dặm: {} ({})", summary.solids, summary.solids_hint));
     }
     if tracking.medicine {
         lines.push(format!(
-            "💊 Medicine: {} ({})",
+            "💊 Thuốc: {} ({})",
             summary.medicines, summary.medicines_hint
         ));
     }
     if tracking.temperature {
         lines.push(format!(
-            "🌡️ Temperature: {} ({})",
+            "🌡️ Nhiệt độ: {} ({})",
             summary.temperature, summary.temperature_hint
         ));
     }
     if lines.len() == 1 {
-        lines.push("No trackers enabled.".to_string());
+        lines.push("Chưa bật theo dõi nào.".to_string());
     }
     lines.join("\n")
 }
@@ -1606,15 +1606,15 @@ pub fn today_summary(
         })
         .count();
     let sleep_hint = if sleep_count == 0 {
-        "no sleeps yet".to_string()
+        "chưa có giấc nào".to_string()
     } else {
         let mut parts = vec![match sleep_count {
-            1 => "1 sleep".to_string(),
-            n => format!("{n} sleeps"),
+            1 => "1 giấc".to_string(),
+            n => format!("{n} giấc"),
         }];
         let longest = longest_sleep_secs_in_range(events, day_start, day_end, now);
         if longest > 0 {
-            parts.push(format!("longest {}", format_duration_short(longest)));
+            parts.push(format!("dài nhất {}", format_duration_short(longest)));
         }
         let last_wake = events
             .iter()
@@ -1630,7 +1630,7 @@ pub fn today_summary(
             })
             .max();
         if let Some(last) = last_wake {
-            parts.push(format!("last {}", time_ago(last, now)));
+            parts.push(format!("gần nhất {}", time_ago(last, now)));
         }
         parts.join(" · ")
     };
@@ -1656,26 +1656,20 @@ pub fn today_summary(
         .filter_map(|event| event.amount_ml)
         .sum();
     let feeds_hint = if feed_events.is_empty() {
-        "no feeds yet".to_string()
+        "chưa bú gì".to_string()
     } else {
         let mut parts = Vec::new();
         if nursing_count > 0 {
-            parts.push(format!(
-                "{nursing_count} nursing{}",
-                if nursing_count == 1 { "" } else { "s" }
-            ));
+            parts.push(format!("{nursing_count} lần bú mẹ"));
         }
         if bottle_count > 0 {
-            parts.push(format!(
-                "{bottle_count} bottle{}",
-                if bottle_count == 1 { "" } else { "s" }
-            ));
+            parts.push(format!("{bottle_count} bình"));
         }
         if bottle_ml > 0 {
             parts.push(volume_ml_text(bottle_ml, metric));
         }
         if let Some(last) = feed_events.iter().map(|event| event.started_at).max() {
-            parts.push(format!("last {}", time_ago(last, now)));
+            parts.push(format!("gần nhất {}", time_ago(last, now)));
         }
         parts.join(" · ")
     };
@@ -1697,14 +1691,14 @@ pub fn today_summary(
         .filter(|event| matches!(event.subtype.as_deref(), Some("dirty") | Some("both")))
         .count();
     let diapers_hint = if diaper_events.is_empty() {
-        "no changes yet".to_string()
+        "chưa thay tã".to_string()
     } else {
         let last = diaper_events
             .iter()
             .map(|event| event.started_at)
             .max()
             .unwrap_or(0);
-        format!("{wet} wet · {dirty} dirty · last {}", time_ago(last, now))
+        format!("{wet} tiễu · {dirty} ỉa · gần nhất {}", time_ago(last, now))
     };
 
     let pump_events: Vec<&Event> = events
@@ -1717,7 +1711,7 @@ pub fn today_summary(
         .collect();
     let pump_ml: i64 = pump_events.iter().filter_map(|event| event.amount_ml).sum();
     let pumping_hint = if pump_events.is_empty() {
-        "no sessions yet".to_string()
+        "chưa có buổi nào".to_string()
     } else {
         let last = pump_events
             .iter()
@@ -1725,9 +1719,8 @@ pub fn today_summary(
             .max()
             .unwrap_or(0);
         format!(
-            "{} session{} · last {}",
+            "{} buổi · gần nhất {}",
             pump_events.len(),
-            if pump_events.len() == 1 { "" } else { "s" },
             time_ago(last, now)
         )
     };
@@ -1741,7 +1734,7 @@ pub fn today_summary(
         })
         .collect();
     let solids_hint = if solid_events.is_empty() {
-        "no meals yet".to_string()
+        "chưa có bữa nào".to_string()
     } else {
         let last = solid_events
             .iter()
@@ -1749,9 +1742,8 @@ pub fn today_summary(
             .max()
             .unwrap_or(0);
         format!(
-            "{} meal{} · last {}",
+            "{} bữa · gần nhất {}",
             solid_events.len(),
-            if solid_events.len() == 1 { "" } else { "s" },
             time_ago(last, now)
         )
     };
@@ -1765,7 +1757,7 @@ pub fn today_summary(
         })
         .collect();
     let medicines_hint = if medicine_events.is_empty() {
-        "no doses yet".to_string()
+        "chưa uống gì".to_string()
     } else {
         let last = medicine_events
             .iter()
@@ -1773,9 +1765,8 @@ pub fn today_summary(
             .max()
             .unwrap_or(0);
         format!(
-            "{} dose{} · last {}",
+            "{} liều · gần nhất {}",
             medicine_events.len(),
-            if medicine_events.len() == 1 { "" } else { "s" },
             time_ago(last, now)
         )
     };
@@ -1789,7 +1780,7 @@ pub fn today_summary(
         })
         .collect();
     let (temperature, temperature_hint) = if temp_events.is_empty() {
-        ("--".to_string(), "no readings yet".to_string())
+        ("--".to_string(), "chưa đo".to_string())
     } else {
         let latest = temp_events
             .iter()
@@ -1800,10 +1791,10 @@ pub fn today_summary(
             .map(|temp| temperature_text(temp, metric))
             .unwrap_or_else(|| "--".to_string());
         let hint = if temp_events.len() == 1 {
-            format!("1 reading · last {}", time_ago(latest.started_at, now))
+            format!("1 lần đo · gần nhất {}", time_ago(latest.started_at, now))
         } else {
             format!(
-                "{} readings · last {}",
+                "{} lần đo · gần nhất {}",
                 temp_events.len(),
                 time_ago(latest.started_at, now)
             )
@@ -1815,7 +1806,7 @@ pub fn today_summary(
         sleep: if sleep_secs > 0 {
             format_duration_short(sleep_secs)
         } else {
-            "0m".to_string()
+            "0p".to_string()
         },
         sleep_hint,
         feeds: feed_events.len().to_string(),
@@ -1929,19 +1920,19 @@ pub fn build_timeline(
     let mut lanes = Vec::new();
     if tracking.sleep {
         lanes.push(TimelineLane {
-            name: "Sleep".to_string(),
+            name: "Ngủ".to_string(),
             blocks: sleep,
         });
     }
     if tracking.feeds || tracking.solids {
         lanes.push(TimelineLane {
-            name: "Feeds".to_string(),
+            name: "Bú".to_string(),
             blocks: feeds,
         });
     }
     if tracking.diaper {
         lanes.push(TimelineLane {
-            name: "Diapers".to_string(),
+            name: "Tã".to_string(),
             blocks: diapers,
         });
     }
@@ -1949,7 +1940,7 @@ pub fn build_timeline(
     // the Other lane whenever it holds anything.
     if tracking.other || !other.is_empty() {
         lanes.push(TimelineLane {
-            name: "Other".to_string(),
+            name: "Khác".to_string(),
             blocks: other,
         });
     }
@@ -2018,57 +2009,59 @@ pub struct Guidance {
     pub sleep: String,
     pub feeding: String,
     pub play: String,
+    /// The EASY cycle for this age (see [`easy_guidance`]).
+    pub easy: String,
 }
 
 pub fn guidance_for_age(age_days: i64) -> Guidance {
     let (title, sleep, feeding, play) = if age_days < 90 {
         (
-            "Newborn · 0–3 months",
-            "Newborns sleep 14–17 hours a day, in short stretches. Wake windows are usually 45–90 minutes at first. Watch for tired signs like yawning or staring.",
-            "Expect roughly 8–12 feeds a day. Feed when your baby seems hungry: rooting, sucking on hands, turning toward touch.",
-            "Keep awake time short and calm. Talk and sing, do skin-to-skin, and give short periods of supervised tummy time.",
+            "Sơ sinh · 0–3 tháng",
+            "Sơ sinh ngủ 14–17 giờ/ngày, thành nhiều giấc ngắn. Thời gian thức ban đầu thường 45–90 phút. Để ý dấu hiệu buồn ngủ như ngáp hoặc nhìn xa.",
+            "Khoảng 8–12 cữ/ngày. Cho bú khi bé có dấu hiệu đói: tìm vú, mút tay, quay về phía chạm vào má.",
+            "Giữ thời gian thức ngắn và yên tĩnh. Nói chuyện, hát, da kề da, và cho nằm súp ngắn có người trông.",
         )
     } else if age_days < 180 {
         (
-            "3–6 months",
-            "Most babies sleep 12–16 hours a day, with 3–4 naps. Wake windows are often 1.5–2.5 hours.",
-            "Milk is still the main food. Around 6 months, ask your pediatrician when to start solids — especially iron-rich foods — and about allergens.",
-            "Babies practise reaching, batting, and rolling now. Read aloud and talk through what you're doing during the day.",
+            "3–6 tháng",
+            "Đa số bé ngủ 12–16 giờ/ngày, 3–4 giấc. Thời gian thức thường 1,5–2,5 giờ.",
+            "Sữa vẫn là thức ăn chính. Khoảng 6 tháng, hỏi bác sĩ nhi khi nào bắt đầu ăn dặm — nhất là thực phẩm giàu sắt — và về dị ứng.",
+            "Bé tập với, vỗ tay và lật. Đọc to và kể cho con nghe những gì mẹ đang làm trong ngày.",
         )
     } else if age_days < 270 {
         (
-            "6–9 months",
-            "Aim for 12–15 hours a day. Most babies have 2–3 naps and start sleeping longer stretches at night.",
-            "Offer iron-rich foods with breast milk or formula. Introduce new textures gradually and stay nearby during meals.",
-            "Practise sitting and reaching, and play peekaboo. Keep the floor clear for rolling, scooting, and early crawling.",
+            "6–9 tháng",
+            "Hướng tới 12–15 giờ/ngày. Đa số bé ngủ 2–3 giấc và bắt đầu ngủ đêm dài hơn.",
+            "Cho ăn thực phẩm giàu sắt cùng sữa mẹ hoặc sữa công thức. Giới thiệu kết cấu mới từ từ và ở bên cạnh bé trong bữa ăn.",
+            "Tập ngồi và với, chơi ú à. Dọn sàn thoáng để bé lật, trườn và tập bò.",
         )
     } else if age_days < 365 {
         (
-            "9–12 months",
-            "Many babies sleep 12–15 hours a day with 2 naps. A regular bedtime routine tends to help.",
-            "Offer 3 meals and snacks, with a variety of textures. Let your baby pick up soft finger foods and feed themselves.",
-            "Pulling up, cruising, and babbling are common now. Name what you see and answer your baby's sounds.",
+            "9–12 tháng",
+            "Nhiều bé ngủ 12–15 giờ/ngày với 2 giấc. Thói quen trước giờ ngủ đều đặn thường giúp ích.",
+            "Cho 3 bữa chính và phụ, đa dạng kết cấu. Để bé tự cầm thức ăn mềm và tự ăn.",
+            "Bé tập đứng dậy, vịn đi và bập bẹ. Gọi tên mọi vật và đáp lại âm thanh của con.",
         )
     } else if age_days < 548 {
         (
-            "12–18 months",
-            "Toddlers need 11–14 hours a day. Many drop from 2 naps to 1 somewhere in this range.",
-            "Serve 3 meals and 2 snacks. Offer milk in an open cup and keep juice to a minimum.",
-            "Walking, pointing, and first words develop quickly. Offer simple choices — \"this one or that one?\" — and put feelings into words.",
+            "12–18 tháng",
+            "Trẻ tập đi cần 11–14 giờ/ngày. Nhiều bé bỏ giấc thứ hai ở giai đoạn này.",
+            "Cho 3 bữa chính và 2 bữa phụ. Cho sữa bằng cốc mở và hạn chế nước ép.",
+            "Đi, chỉ tay và những từ đầu tiên phát triển nhanh. Đưa lựa chọn đơn giản — \"cái này hay cái kia?\" — và gọi tên cảm xúc.",
         )
     } else if age_days < 1096 {
         (
-            "18–36 months",
-            "Toddlers sleep 11–14 hours a day. Many still nap once; quiet time works if a nap is dropped.",
-            "Offer regular meals and snacks. Serve the food and let your child decide how much to eat.",
-            "Expect lots of movement, pretend play, and big feelings. Calm, consistent responses help.",
+            "18–36 tháng",
+            "Trẻ ngủ 11–14 giờ/ngày. Nhiều bé vẫn ngủ trưa 1 giấc; nếu bỏ giấc thì giờ nghỉ yên tĩnh cũng được.",
+            "Cho ăn đúng bữa. Bày thức ăn và để con tự quyết định ăn bao nhiêu.",
+            "Nhiều vận động, chơi giả vờ và cảm xúc mạnh. Phản ứng bình tĩnh, nhất quán sẽ giúp con.",
         )
     } else {
         (
-            "3+ years",
-            "Preschoolers need 10–13 hours a day. Most no longer nap, but an hour of quiet time can help.",
-            "Keep regular meals and snacks, with water as the usual drink. Let your child help choose foods and do simple jobs.",
-            "Aim for active play every day. Try turn-taking games and read together.",
+            "3+ tuổi",
+            "Trẻ mẫu giáo cần 10–13 giờ/ngày. Đa số không ngủ trưa nữa, nhưng 1 giờ nghỉ yên tĩnh vẫn có ích.",
+            "Giữ bữa ăn đều đặn, nước lọc là đồ uống thường ngày. Để con giúp chọn đồ ăn và làm việc nhỏ.",
+            "Chơi vận động mỗi ngày. Thử trò chơi luân phiên và đọc sách cùng con.",
         )
     };
     Guidance {
@@ -2076,6 +2069,7 @@ pub fn guidance_for_age(age_days: i64) -> Guidance {
         sleep: sleep.to_string(),
         feeding: feeding.to_string(),
         play: play.to_string(),
+        easy: easy_guidance(age_days),
     }
 }
 
@@ -2170,41 +2164,352 @@ pub fn build_insight_cards(
     let mut cards = Vec::new();
     if tracking.sleep {
         cards.push(InsightCard {
-            label: "Avg sleep / day".to_string(),
+            label: "Ngủ TB / ngày".to_string(),
             value: format!("{avg_sleep_hours:.1}h"),
-            hint: "Last 7 days".to_string(),
+            hint: "7 ngày gần nhất".to_string(),
         });
         cards.push(InsightCard {
-            label: "Avg naps / day".to_string(),
+            label: "Giấc TB / ngày".to_string(),
             value: format!("{avg_naps:.1}"),
-            hint: "Daytime naps only".to_string(),
+            hint: "Chỉ tính giấc ban ngày".to_string(),
         });
         cards.push(InsightCard {
-            label: "Avg wake window".to_string(),
+            label: "Cửa sổ thức TB".to_string(),
             value: avg_wake,
-            hint: "From logged sleeps".to_string(),
+            hint: "Từ giấc ngủ đã ghi".to_string(),
         });
     }
     if tracking.bottle {
         cards.push(InsightCard {
-            label: "Avg bottle".to_string(),
+            label: "Bình TB".to_string(),
             value: avg_bottle,
             hint: bottle_hint,
         });
     }
     if tracking.diaper {
         cards.push(InsightCard {
-            label: "Diapers / day".to_string(),
+            label: "Tã / ngày".to_string(),
             value: format!("{avg_diapers:.1}"),
-            hint: "Last 7 days".to_string(),
+            hint: "7 ngày gần nhất".to_string(),
         });
     }
     cards.push(InsightCard {
-        label: "Logs this week".to_string(),
+        label: "Bản ghi tuần này".to_string(),
         value: total_logs.to_string(),
-        hint: "All entries, last 7 days".to_string(),
+        hint: "Tất cả, 7 ngày gần nhất".to_string(),
     });
     cards
+}
+
+// ---------------------------------------------------------------------------
+// EASY routine (Eat → Activity → Sleep → You)
+//
+// Adapted from Tracy Hogg's Baby Whisperer and "Nuôi con không phải là cuộc
+// chiến" (ch01). Cycle length follows the child's age: 3h (0–3 mo), 4h
+// (3–8 mo), then the 2-3-4 (~7 mo) and 5-6 (13–18 mo) patterns. Only the
+// daytime routine is modelled; night feeds are whatever the baby needs.
+// ---------------------------------------------------------------------------
+
+/// Length of one EASY cycle in seconds for a given age.
+pub fn easy_cycle_secs(age_days: i64) -> i64 {
+    if age_days < 90 {
+        3 * 3600
+    } else if age_days < 240 {
+        4 * 3600
+    } else if age_days < 400 {
+        // 2-3-4: short morning wake, longer afternoon stretches.
+        4 * 3600
+    } else {
+        5 * 3600
+    }
+}
+
+/// Human label for the cycle, e.g. "EASY 3h" / "EASY 4h".
+pub fn easy_cycle_label(age_days: i64) -> String {
+    format!("EASY {}h", easy_cycle_secs(age_days) / 3600)
+}
+
+/// Target length of the "Chơi" step (awake time before the nap) in seconds.
+/// Uses the same age table as the SweetSpot wake window so the two cards agree.
+pub fn easy_activity_secs(age_days: i64) -> i64 {
+    wake_window_minutes(age_days) * 60
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EasyPhase {
+    Eat,
+    Activity,
+    Sleep,
+    /// No feed or sleep logged yet today — can't place the baby in a cycle.
+    Unknown,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct EasyStep {
+    pub key: &'static str,
+    pub title: &'static str,
+    pub hint: String,
+    pub done: bool,
+    pub active: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct EasyView {
+    pub cycle_label: String,
+    pub phase: EasyPhase,
+    pub headline: String,
+    pub subline: String,
+    pub steps: Vec<EasyStep>,
+    /// How the current step was decided, shown as a footnote.
+    pub source: String,
+}
+
+/// Most recent completed sleep's wake-up time, if any.
+fn last_wake_up(events: &[Event], now: i64) -> Option<i64> {
+    events
+        .iter()
+        .filter(|event| event.kind == "sleep")
+        .filter_map(|event| event.ended_at)
+        .filter(|end| *end <= now)
+        .max()
+}
+
+/// Most recent feed that belongs to the current cycle: it started within a
+/// few minutes before the last wake-up (a feed that ended in a nap) or any
+/// time after it. Feeds from the previous cycle are deliberately ignored.
+fn current_cycle_feed<'a>(events: &'a [Event], last_wake: Option<i64>, now: i64) -> Option<&'a Event> {
+    let earliest = last_wake.map(|wake| wake - 10 * 60).unwrap_or(0);
+    events
+        .iter()
+        .filter(|event| matches!(event.kind.as_str(), "nursing" | "bottle"))
+        .filter(|event| event.started_at <= now && event.started_at >= earliest)
+        .max_by_key(|event| event.started_at)
+}
+
+/// Whether a sleep is currently running (started, not yet ended).
+fn is_asleep(events: &[Event], since: i64) -> bool {
+    events
+        .iter()
+        .any(|event| event.kind == "sleep" && event.started_at >= since && event.ended_at.is_none())
+}
+
+/// The text shown for the current phase: a headline, a one-line explanation
+/// and a footnote saying how the phase was decided.
+struct PhaseText {
+    phase: EasyPhase,
+    headline: String,
+    subline: String,
+    source: String,
+}
+
+const CYCLE_INTRO: &str =
+    "EASY là vòng lặp dậy → bú → chơi → ngủ. Ghi giấc đầu tiên để thẻ theo dõi.";
+
+fn phase_unknown() -> PhaseText {
+    PhaseText {
+        phase: EasyPhase::Unknown,
+        headline: "Ghi giấc ngủ để bắt đầu".to_string(),
+        subline: CYCLE_INTRO.to_string(),
+        source: "Đang chờ giấc ngủ.".to_string(),
+    }
+}
+
+fn phase_no_feed(wake: i64, now: i64, offset: i32) -> PhaseText {
+    let awake_for = now - wake;
+    let (headline, subline) = if awake_for > 30 * 60 {
+        (
+            "Đến cữ bú".to_string(),
+            format!(
+                "Bé đã thức {} mà chưa ghi cữ bú.",
+                format_duration_short(awake_for)
+            ),
+        )
+    } else {
+        (
+            "Bú trước đã".to_string(),
+            "Cho bú no ngay — cả chu kỳ phụ thuộc vào bữa no.".to_string(),
+        )
+    };
+    PhaseText {
+        phase: EasyPhase::Eat,
+        headline,
+        subline,
+        source: format!("Bé dậy lúc {}.", format_time(wake, offset)),
+    }
+}
+
+fn phase_after_feed(
+    wake: i64,
+    feed: &Event,
+    activity: i64,
+    cycle_label: &str,
+    asleep: bool,
+    now: i64,
+    offset: i32,
+) -> PhaseText {
+    let feed_at = feed.started_at.max(wake);
+    let awake_for = now - wake;
+    let feed_is_open = feed.ended_at.is_none();
+
+    if asleep {
+        return PhaseText {
+            phase: EasyPhase::Sleep,
+            headline: "Đang ngủ".to_string(),
+            subline: format!(
+                "Bắt đầu {} · {} trong chu kỳ này.",
+                format_time(wake, offset),
+                format_duration_short(awake_for)
+            ),
+            source: format!("{cycle_label} cycle."),
+        };
+    }
+    if feed_is_open && now - feed_at < 15 * 60 {
+        return PhaseText {
+            phase: EasyPhase::Eat,
+            headline: "Đang bú".to_string(),
+            subline: "Bú xong, ợ hơi và thay tã rồi mới chơi.".to_string(),
+            source: format!("Bắt đầu bú lúc {}.", format_time(feed_at, offset)),
+        };
+    }
+    let window = format!(
+        "Thức {} · chu kỳ {}.",
+        format_duration_short(activity),
+        cycle_label
+    );
+    if awake_for < activity {
+        return PhaseText {
+            phase: EasyPhase::Activity,
+            headline: "Đến giờ chơi".to_string(),
+            subline: format!(
+                "Chơi, nằm súp, đổi không gian. Đưa vào ngăn cách {} — ngủ khoảng {}.",
+                format_duration_short(activity - awake_for),
+                format_time(wake + activity, offset)
+            ),
+            source: window,
+        };
+    }
+    PhaseText {
+        phase: EasyPhase::Sleep,
+        headline: "Sẵn sàng đi ngủ".to_string(),
+        subline: format!(
+            "Vừa qua cửa sổ thức {}. Để ý dấu hiệu buồn ngủ và đặt bé xuống khi còn bình tĩnh.",
+            time_ago(wake + activity, now)
+        ),
+        source: window,
+    }
+}
+
+fn classify_phase(
+    age_days: i64,
+    events: &[Event],
+    now: i64,
+    offset: i32,
+) -> (PhaseText, Option<&Event>, Option<i64>) {
+    let last_wake = last_wake_up(events, now);
+    let feed = current_cycle_feed(events, last_wake, now);
+    let text = match (last_wake, feed) {
+        (None, _) => phase_unknown(),
+        (Some(wake), None) => phase_no_feed(wake, now, offset),
+        (Some(wake), Some(feed)) => phase_after_feed(
+            wake,
+            feed,
+            easy_activity_secs(age_days),
+            &easy_cycle_label(age_days),
+            is_asleep(events, wake),
+            now,
+            offset,
+        ),
+    };
+    (text, feed, last_wake)
+}
+
+fn easy_steps(
+    phase: EasyPhase,
+    feed: Option<&Event>,
+    last_wake: Option<i64>,
+    activity: i64,
+    now: i64,
+    offset: i32,
+) -> Vec<EasyStep> {
+    let has_eaten = feed.is_some();
+    let activity_done = phase == EasyPhase::Sleep && has_eaten;
+    let nap_target = last_wake.map(|wake| format_time(wake + activity, offset));
+
+    vec![
+        EasyStep {
+            key: "eat",
+            title: "Ăn",
+            hint: feed
+                .map(|event| {
+                    format!(
+                        "{} · {}",
+                        format_time(event.started_at, offset),
+                        time_ago(event.started_at, now)
+                    )
+                })
+                .unwrap_or_else(|| "Bú no, không ăn vặt".to_string()),
+            done: has_eaten,
+            active: phase == EasyPhase::Eat,
+        },
+        EasyStep {
+            key: "activity",
+            title: "Chơi",
+            hint: if has_eaten && last_wake.is_some() {
+                format!("Cửa sổ {}", format_duration_short(activity))
+            } else {
+                "Chơi, nói chuyện, nằm súp".to_string()
+            },
+            done: activity_done,
+            active: phase == EasyPhase::Activity,
+        },
+        EasyStep {
+            key: "sleep",
+            title: "Ngủ",
+            hint: nap_target
+                .map(|when| format!("Đặt xuống khoảng {when}"))
+                .unwrap_or_else(|| "Đặt xuống khi lửng dửng nhưng còn thức".to_string()),
+            done: false,
+            active: phase == EasyPhase::Sleep,
+        },
+    ]
+}
+
+/// Builds the EASY card for the home page.
+///
+/// `events` are today's (and last night's) tracked events for the child,
+/// in any order. The current phase is anchored on the last wake-up, since
+/// that is the start of every EASY loop (wake → Eat → Activity → Sleep).
+pub fn easy_view(age_days: i64, events: &[Event], now: i64, offset: i32) -> EasyView {
+    let activity = easy_activity_secs(age_days);
+    let (text, feed, last_wake) = classify_phase(age_days, events, now, offset);
+
+    EasyView {
+        cycle_label: easy_cycle_label(age_days),
+        phase: text.phase,
+        headline: text.headline,
+        subline: text.subline,
+        steps: easy_steps(text.phase, feed, last_wake, activity, now, offset),
+        source: text.source,
+    }
+}
+
+/// Guidance text for the Insights page: the EASY cycle for this age.
+pub fn easy_guidance(age_days: i64) -> String {
+    let cycle = easy_cycle_secs(age_days) / 3600;
+    if age_days < 90 {
+        format!(
+            "EASY {cycle}h: bú → chơi → ngủ, lặp lại mỗi {cycle} giờ. Sơ sinh thường cần 5–8 cữ/ngày; hãy nhìn con chứ đừng nhìn đồng hồ."
+        )
+    } else if age_days < 240 {
+        format!(
+            "EASY {cycle}h: chu kỳ giãn ra {cycle} giờ. Để ý giấc ngắn lại và bú ít đi — đó là dấu hiệu bỏ bớt một giấc, chứ không phải bú dày hơn."
+        )
+    } else if age_days < 400 {
+        "EASY 2-3-4: còn 2 giấc. Thức 2giờ → ngủ → thức 3giờ → ngủ → thức 3,5–4giờ → đêm.".to_string()
+    } else {
+        "EASY 5-6: một giấc trưa. Bỏ giấc sáng bằng cách kéo dài thời gian thức +30 phút mỗi ngày; không ngủ sau 16:00.".to_string()
+    }
 }
 
 #[cfg(test)]
@@ -2223,24 +2528,24 @@ mod tests {
 
     #[test]
     fn time_ago_never_shows_zero_minutes() {
-        assert_eq!(time_ago(1_000, 1_044), "just now");
-        assert_eq!(time_ago(1_000, 1_045), "1m ago");
-        assert_eq!(time_ago(1_000, 1_059), "1m ago");
-        assert_eq!(time_ago(1_000, 1_060), "1m ago");
+        assert_eq!(time_ago(1_000, 1_044), "vừa xong");
+        assert_eq!(time_ago(1_000, 1_045), "1 phút trước");
+        assert_eq!(time_ago(1_000, 1_059), "1 phút trước");
+        assert_eq!(time_ago(1_000, 1_060), "1 phút trước");
     }
 
     #[test]
     fn when_label_shows_relative_time_for_today() {
         let now = parse_local_datetime("2026-12-17T10:00", 0).unwrap();
         let event = sleep(1, now - 5 * 60, Some(now));
-        assert_eq!(when_label(&event, 0, now), "9:55 AM · 5m ago");
+        assert_eq!(when_label(&event, 0, now), "9:55 AM · 5 phút trước");
     }
 
     #[test]
     fn when_label_keeps_yesterday_without_relative_time() {
         let now = parse_local_datetime("2026-12-17T10:00", 0).unwrap();
         let event = sleep(1, now - 26 * 3600, Some(now - 25 * 3600));
-        assert_eq!(when_label(&event, 0, now), "Yesterday 8:00 AM");
+        assert_eq!(when_label(&event, 0, now), "Hôm qua 8:00 AM");
     }
 
     #[test]
@@ -2270,8 +2575,8 @@ mod tests {
         let last = sleep(1, now - 2 * 3600, Some(now - 3600));
         let view = sweetspot(150, &[last], None, now, 0);
         assert_eq!(view.status, "waiting");
-        assert_eq!(view.headline, "In 1h 30m");
-        assert!(view.subline.contains("Nap time near"));
+        assert_eq!(view.headline, "Sau 1g 30p");
+        assert!(view.subline.contains("Đến giờ ngủ trưa khoảng"));
     }
 
     #[test]
@@ -2289,7 +2594,7 @@ mod tests {
         let active = sleep(1, now - 30 * 60, None);
         let view = sweetspot(150, &[active.clone()], Some(&active), now, 0);
         assert_eq!(view.status, "asleep");
-        assert_eq!(view.headline, "Asleep for 30m");
+        assert_eq!(view.headline, "Đã ngủ 30p");
     }
 
     #[test]
@@ -2297,7 +2602,7 @@ mod tests {
         let now = parse_local_datetime("2026-12-17T10:30", 0).unwrap();
         let view = sweetspot(150, &[], None, now, 0);
         assert_eq!(view.status, "none");
-        assert!(view.subline.contains("Log a sleep"));
+        assert!(view.subline.contains("Ghi một giấc ngủ"));
     }
 
     #[test]
@@ -2307,16 +2612,16 @@ mod tests {
         // At 150 days the age default is 150m; this child's override is 90m.
         let view = sweetspot_with_window(150, &[last.clone()], None, now, 0, Some(90));
         assert_eq!(view.status, "waiting");
-        assert_eq!(view.headline, "In 30 min");
-        assert_eq!(view.typical_window, "1h 30m");
-        assert_eq!(view.window_label, "Custom wake window");
-        assert!(view.detail.contains("custom wake window"));
+        assert_eq!(view.headline, "Sau 30 phút");
+        assert_eq!(view.typical_window, "1g 30p");
+        assert_eq!(view.window_label, "Thời gian thức tùy chỉnh");
+        assert!(view.detail.contains("thời gian thức tùy chỉnh"));
 
         // Without an override the age-based default stays unchanged.
         let default = sweetspot_with_window(150, &[last], None, now, 0, None);
-        assert_eq!(default.headline, "In 1h 30m");
-        assert_eq!(default.window_label, "Typical wake window");
-        assert!(default.detail.contains("age only"));
+        assert_eq!(default.headline, "Sau 1g 30p");
+        assert_eq!(default.window_label, "Thời gian thức điển hình");
+        assert!(default.detail.contains("chỉ theo tuổi"));
     }
 
     #[test]
@@ -2348,22 +2653,22 @@ mod tests {
             wake_window_override_minutes: None,
         };
         let default = sleep_plan_form(&child, today);
-        assert_eq!(default.status_label, "Using age-based default");
+        assert_eq!(default.status_label, "Dùng mặc định theo tuổi");
         assert!(default.day_goal_hours.is_empty());
         assert!(default.wake_window_minutes.is_empty());
-        assert_eq!(default.default_wake_window, "45m");
+        assert_eq!(default.default_wake_window, "45p");
 
         child.sleep_goal_day_minutes = Some(720);
         child.sleep_goal_night_minutes = Some(600);
         child.wake_window_override_minutes = Some(120);
         let custom = sleep_plan_form(&child, today);
-        assert_eq!(custom.status_label, "Custom sleep plan");
+        assert_eq!(custom.status_label, "Kế hoạch giấc ngủ riêng");
         assert_eq!(custom.day_goal_hours, "12");
         assert_eq!(custom.night_goal_hours, "10");
         assert_eq!(custom.wake_window_minutes, "120");
         assert_eq!(
             custom.summary,
-            "Custom: day goal 12h · night goal 10h · wake window 2h."
+            "Tùy chỉnh: mục tiêu ngày 12g · mục tiêu đêm 10g · cửa sổ thức 2g."
         );
     }
 
@@ -2393,7 +2698,7 @@ mod tests {
         };
         assert_eq!(
             sleep_goal_line(&child, day, night).as_deref(),
-            Some("Day sleep 2h of 3h goal · Night sleep 7h of 10h goal")
+            Some("Ngủ ngày 2g / mục tiêu 3g · Ngủ đêm 7g / mục tiêu 10g")
         );
         child.sleep_goal_day_minutes = None;
         child.sleep_goal_night_minutes = None;
@@ -2457,11 +2762,11 @@ mod tests {
         let events = vec![sleep(1, start + 3600, Some(start + 7200))];
         let flags = TrackingFlags::from_kinds(&["bottle".to_string()]);
         let lanes = build_timeline(&events, start, end, now, false, 0, &flags);
-        assert!(lanes.iter().all(|lane| lane.name != "Sleep"));
+        assert!(lanes.iter().all(|lane| lane.name != "Ngủ"));
         let flags = TrackingFlags::from_kinds(&["sleep".to_string()]);
         let lanes = build_timeline(&events, start, end, now, false, 0, &flags);
         assert_eq!(lanes.len(), 1);
-        assert_eq!(lanes[0].name, "Sleep");
+        assert_eq!(lanes[0].name, "Ngủ");
     }
 
     #[test]
@@ -2471,7 +2776,7 @@ mod tests {
         let flags = TrackingFlags::from_kinds(&["diaper".to_string()]);
         let cards = build_insight_cards(&[], today, 0, now, false, &flags);
         let labels: Vec<&str> = cards.iter().map(|card| card.label.as_str()).collect();
-        assert_eq!(labels, vec!["Diapers / day", "Logs this week"]);
+        assert_eq!(labels, vec!["Tã / ngày", "Bản ghi tuần này"]);
     }
 
     #[test]
@@ -2494,7 +2799,7 @@ mod tests {
             "milestone".to_string(),
         ]);
         let cards = build_insight_cards(&events, today, 0, now, false, &flags);
-        let sleep_card = cards.iter().find(|card| card.label == "Avg sleep / day").unwrap();
+        let sleep_card = cards.iter().find(|card| card.label == "Ngủ TB / ngày").unwrap();
         // 2 hours overlapped into the 7-day window => 2/7 = 0.2857h/day
         assert_eq!(sleep_card.value, "0.3h");
     }
@@ -2514,14 +2819,14 @@ mod tests {
         let lines: Vec<&str> = csv.lines().collect();
         assert_eq!(
             lines[0],
-            "Date,Time,Type,Title,Summary,Note,Caregiver,Started (UTC),Ended (UTC)"
+            "Ngày,Giờ,Loại,Tiêu đề,Tóm tắt,Ghi chú,Người chăm,Bắt đầu (UTC),Kết thúc (UTC)"
         );
-        assert!(lines[1].starts_with("2026-12-17,9:30 AM,bottle,Bottle,120 ml,"));
+        assert!(lines[1].starts_with("2026-12-17,9:30 AM,bottle,Bú bình,120 ml,"));
         // The quoted note keeps its comma, doubled quotes and newline.
         assert_eq!(
             csv,
-            "Date,Time,Type,Title,Summary,Note,Caregiver,Started (UTC),Ended (UTC)\n\
-             2026-12-17,9:30 AM,bottle,Bottle,120 ml,\"drank \"\"all\"\", then burped\nwell\",Sam,2026-12-17T14:30:00Z,\n"
+            "Ngày,Giờ,Loại,Tiêu đề,Tóm tắt,Ghi chú,Người chăm,Bắt đầu (UTC),Kết thúc (UTC)\n\
+             2026-12-17,9:30 AM,bottle,Bú bình,120 ml,\"drank \"\"all\"\", then burped\nwell\",Sam,2026-12-17T14:30:00Z,\n"
         );
     }
 
@@ -2530,7 +2835,7 @@ mod tests {
         let csv = events_csv(&[], 0, false);
         assert_eq!(
             csv,
-            "Date,Time,Type,Title,Summary,Note,Caregiver,Started (UTC),Ended (UTC)\n"
+            "Ngày,Giờ,Loại,Tiêu đề,Tóm tắt,Ghi chú,Người chăm,Bắt đầu (UTC),Kết thúc (UTC)\n"
         );
     }
 
@@ -2556,15 +2861,15 @@ mod tests {
         ];
         let summary = growth_summary(&events, true, 0);
         assert_eq!(summary.metrics.len(), 2);
-        assert_eq!(summary.metrics[0].label, "Weight");
+        assert_eq!(summary.metrics[0].label, "Cân nặng");
         assert_eq!(summary.metrics[0].value, "6.50 kg");
-        assert_eq!(summary.metrics[0].change, "+0.50 kg since Dec 10");
-        assert_eq!(summary.metrics[1].label, "Height");
-        assert_eq!(summary.metrics[1].change, "First measurement");
+        assert_eq!(summary.metrics[0].change, "+0.50 kg từ Dec 10");
+        assert_eq!(summary.metrics[1].label, "Chiều cao");
+        assert_eq!(summary.metrics[1].change, "Lần đo đầu");
 
         let imperial = growth_summary(&events, false, 0);
         assert_eq!(imperial.metrics[0].value, "14.3 lb");
-        assert_eq!(imperial.metrics[0].change, "+1.1 lb since Dec 10");
+        assert_eq!(imperial.metrics[0].change, "+1.1 lb từ Dec 10");
 
         let unchanged = vec![
             Event {
@@ -2578,7 +2883,7 @@ mod tests {
         ];
         assert_eq!(
             growth_summary(&unchanged, true, 0).metrics[0].change,
-            "No change since Dec 20"
+            "Không đổi từ Dec 20"
         );
         assert!(growth_summary(&[], true, 0).metrics.is_empty());
     }
@@ -2614,7 +2919,7 @@ mod tests {
         assert_eq!(summary.charts.len(), 2);
         let weight = &summary.charts[0];
         assert_eq!(weight.kind, "weight");
-        assert_eq!(weight.label, "Weight");
+        assert_eq!(weight.label, "Cân nặng");
         assert_eq!(weight.count, 3);
         assert_eq!(weight.latest, "7.00 kg");
         assert_eq!(weight.first_date, "Dec 10");
@@ -2647,11 +2952,11 @@ mod tests {
     #[test]
     fn age_label_covers_stages() {
         let today = NaiveDate::from_ymd_opt(2026, 12, 17).unwrap();
-        assert_eq!(age_label("2026-12-17", today), "Born today");
-        assert_eq!(age_label("2026-12-10", today), "7 days old");
-        assert_eq!(age_label("2026-12-03", today), "2 wk old");
-        assert_eq!(age_label("2026-08-17", today), "4 mo old");
-        assert!(age_label("2024-12-17", today).contains("2 yr"));
+        assert_eq!(age_label("2026-12-17", today), "Sinh hôm nay");
+        assert_eq!(age_label("2026-12-10", today), "7 ngày tuổi");
+        assert_eq!(age_label("2026-12-03", today), "2 tuần tuổi");
+        assert_eq!(age_label("2026-08-17", today), "4 tháng tuổi");
+        assert!(age_label("2024-12-17", today).contains("2 tuổi"));
     }
 
     #[test]
@@ -2683,19 +2988,19 @@ mod tests {
             },
         ];
         let summary = today_summary(&events, day_start, day_end, now, true);
-        assert_eq!(summary.sleep, "1h 30m");
-        assert!(summary.sleep_hint.starts_with("2 sleeps"));
-        assert!(summary.sleep_hint.contains("longest 1h"));
-        assert!(summary.sleep_hint.contains("last "));
+        assert_eq!(summary.sleep, "1g 30p");
+        assert!(summary.sleep_hint.starts_with("2 giấc"));
+        assert!(summary.sleep_hint.contains("dài nhất 1g"));
+        assert!(summary.sleep_hint.contains("gần nhất "));
 
         let one = today_summary(&events[..1], day_start, day_end, now, true);
-        assert!(one.sleep_hint.starts_with("1 sleep"));
-        assert!(one.sleep_hint.contains("longest 1h"));
-        assert!(one.sleep_hint.contains("last "));
+        assert!(one.sleep_hint.starts_with("1 giấc"));
+        assert!(one.sleep_hint.contains("dài nhất 1g"));
+        assert!(one.sleep_hint.contains("gần nhất "));
 
         let none = today_summary(&[], day_start, day_end, now, true);
-        assert_eq!(none.sleep, "0m");
-        assert_eq!(none.sleep_hint, "no sleeps yet");
+        assert_eq!(none.sleep, "0p");
+        assert_eq!(none.sleep_hint, "chưa có giấc nào");
     }
 
     #[test]
@@ -2734,20 +3039,20 @@ mod tests {
     #[test]
     fn today_summary_text_includes_tracked_categories() {
         let summary = TodaySummary {
-            sleep: "2h 30m".to_string(),
-            sleep_hint: "2 naps".to_string(),
+            sleep: "2g 30p".to_string(),
+            sleep_hint: "2 giấc".to_string(),
             feeds: "3".to_string(),
-            feeds_hint: "120 ml total".to_string(),
+            feeds_hint: "tổng 120 ml".to_string(),
             diapers: "2".to_string(),
-            diapers_hint: "1 wet, 1 dirty".to_string(),
+            diapers_hint: "1 tiễu, 1 ỉa".to_string(),
             pumping: "60 ml".to_string(),
-            pumping_hint: "1 session".to_string(),
+            pumping_hint: "1 buổi".to_string(),
             solids: "2".to_string(),
-            solids_hint: "2 meals".to_string(),
+            solids_hint: "2 bữa".to_string(),
             medicines: "1".to_string(),
-            medicines_hint: "1 dose".to_string(),
+            medicines_hint: "1 liều".to_string(),
             temperature: "98.6°F".to_string(),
-            temperature_hint: "1 reading · last 1h ago".to_string(),
+            temperature_hint: "1 lần đo · gần nhất 1giờ trước".to_string(),
         };
         let tracking = TrackingFlags::from_kinds(&[
             "sleep".to_string(),
@@ -2756,14 +3061,14 @@ mod tests {
             "solids".to_string(),
         ]);
         let text = today_summary_text("Berry", "Friday, December 25", &summary, &tracking);
-        assert!(text.contains("Berry — Today so far (Friday, December 25)"));
-        assert!(text.contains("Sleep: 2h 30m (2 naps)"));
-        assert!(text.contains("Feeds: 3 (120 ml total)"));
-        assert!(text.contains("Diapers: 2 (1 wet, 1 dirty)"));
-        assert!(text.contains("Solids: 2 (2 meals)"));
-        assert!(!text.contains("Pumping"));
-        assert!(!text.contains("Medicine"));
-        assert!(!text.contains("Temperature"));
+        assert!(text.contains("Berry — Hôm nay (Friday, December 25)"));
+        assert!(text.contains("Ngủ: 2g 30p (2 giấc)"));
+        assert!(text.contains("Bú: 3 (tổng 120 ml)"));
+        assert!(text.contains("Tã: 2 (1 tiễu, 1 ỉa)"));
+        assert!(text.contains("Ăn dặm: 2 (2 bữa)"));
+        assert!(!text.contains("Hút sữa"));
+        assert!(!text.contains("Thuốc"));
+        assert!(!text.contains("Nhiệt độ"));
     }
 
     #[test]
@@ -2812,10 +3117,10 @@ mod tests {
         assert_eq!(summary.feeds, "3");
         assert_eq!(
             summary.feeds_hint,
-            "1 nursing · 2 bottles · 180 ml · last 30m ago"
+            "1 lần bú mẹ · 2 bình · 180 ml · gần nhất 30 phút trước"
         );
         assert_eq!(summary.diapers, "2");
-        assert_eq!(summary.diapers_hint, "1 wet · 1 dirty · last 20m ago");
+        assert_eq!(summary.diapers_hint, "1 tiễu · 1 ỉa · gần nhất 20 phút trước");
     }
 
     #[test]
@@ -2856,9 +3161,9 @@ mod tests {
 
         let summary = today_summary(&events, day_start, day_end, now, true);
         assert_eq!(summary.solids, "2");
-        assert_eq!(summary.solids_hint, "2 meals · last 40m ago");
+        assert_eq!(summary.solids_hint, "2 bữa · gần nhất 40 phút trước");
         assert_eq!(summary.medicines, "1");
-        assert_eq!(summary.medicines_hint, "1 dose · last 30m ago");
+        assert_eq!(summary.medicines_hint, "1 liều · gần nhất 30 phút trước");
     }
 
     #[test]
@@ -2892,26 +3197,26 @@ mod tests {
 
         let summary = today_summary(&events, day_start, day_end, now, false);
         assert_eq!(summary.temperature, "100.8°F");
-        assert!(summary.temperature_hint.contains("2 readings"));
-        assert!(summary.temperature_hint.contains("last 1h ago"));
+        assert!(summary.temperature_hint.contains("2 lần đo"));
+        assert!(summary.temperature_hint.contains("gần nhất 1giờ trước"));
 
         let metric = today_summary(&events, day_start, day_end, now, true);
         assert_eq!(metric.temperature, "38.2°C");
 
         let none = today_summary(&[], day_start, day_end, now, true);
         assert_eq!(none.temperature, "--");
-        assert_eq!(none.temperature_hint, "no readings yet");
+        assert_eq!(none.temperature_hint, "chưa đo");
     }
 
     #[test]
     fn format_minutes_short_handles_zero_and_hours() {
-        assert_eq!(format_minutes_short(0), "0m");
-        assert_eq!(format_minutes_short(1), "1m");
-        assert_eq!(format_minutes_short(59), "59m");
-        assert_eq!(format_minutes_short(60), "1h");
-        assert_eq!(format_minutes_short(61), "1h 1m");
-        assert_eq!(format_minutes_short(130), "2h 10m");
-        assert_eq!(format_minutes_short(-5), "0m");
+        assert_eq!(format_minutes_short(0), "0p");
+        assert_eq!(format_minutes_short(1), "1p");
+        assert_eq!(format_minutes_short(59), "59p");
+        assert_eq!(format_minutes_short(60), "1g");
+        assert_eq!(format_minutes_short(61), "1g 1p");
+        assert_eq!(format_minutes_short(130), "2g 10p");
+        assert_eq!(format_minutes_short(-5), "0p");
     }
 
     #[test]
@@ -2934,6 +3239,108 @@ mod tests {
 
         assert_eq!(day1.len(), 1, "nursing should appear on the day it started");
         assert!(day2.is_empty(), "nursing should not be duplicated onto the next day");
+    }
+
+    // ---- EASY ---------------------------------------------------------------
+
+    fn feed(id: i64, start: i64, end: Option<i64>) -> Event {
+        Event {
+            id,
+            kind: "bottle".to_string(),
+            started_at: start,
+            ended_at: end,
+            amount_ml: Some(120),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn easy_cycle_follows_age() {
+        assert_eq!(easy_cycle_secs(0), 3 * 3600);
+        assert_eq!(easy_cycle_secs(89), 3 * 3600);
+        assert_eq!(easy_cycle_secs(90), 4 * 3600);
+        assert_eq!(easy_cycle_secs(239), 4 * 3600);
+        assert_eq!(easy_cycle_label(10), "EASY 3h");
+        assert_eq!(easy_cycle_label(200), "EASY 4h");
+    }
+
+    #[test]
+    fn easy_unknown_without_sleep() {
+        let now = 1_000_000;
+        let view = easy_view(40, &[], now, 0);
+        assert_eq!(view.phase, EasyPhase::Unknown);
+        assert!(view.headline.contains("Ghi giấc ngủ"));
+    }
+
+    #[test]
+    fn easy_wake_without_feed_is_eat() {
+        let now = 1_000_000;
+        let woke = now - 5 * 60;
+        let events = vec![sleep(1, woke - 3600, Some(woke))];
+        let view = easy_view(40, &events, now, 0);
+        assert_eq!(view.phase, EasyPhase::Eat);
+        assert!(view.headline.contains("Bú trước đã"));
+        assert!(!view.steps[0].done, "eat is not done yet");
+    }
+
+    #[test]
+    fn easy_after_feed_is_activity_until_window_passes() {
+        let now = 1_000_000;
+        let woke = now - 30 * 60; // 30 min ago
+        let fed_at = woke + 5 * 60;
+        let events = vec![sleep(1, woke - 3600, Some(woke)), feed(2, fed_at, Some(fed_at + 20 * 60))];
+        let view = easy_view(40, &events, now, 0); // window 75 min at 40 days
+        assert_eq!(view.phase, EasyPhase::Activity);
+        assert!(view.steps[0].done, "eat is done");
+        assert!(view.steps[1].active);
+        assert!(view.subline.contains("45p"), "should show remaining window, got: {}", view.subline);
+    }
+
+    #[test]
+    fn easy_past_window_is_sleep() {
+        let now = 1_000_000;
+        let woke = now - 80 * 60; // past the 75-min window
+        let fed_at = woke + 5 * 60;
+        let events = vec![sleep(1, woke - 3600, Some(woke)), feed(2, fed_at, Some(fed_at + 20 * 60))];
+        let view = easy_view(40, &events, now, 0);
+        assert_eq!(view.phase, EasyPhase::Sleep);
+        assert!(view.headline.contains("Sẵn sàng đi ngủ"));
+        assert!(view.steps[1].done, "activity is done");
+        assert!(view.steps[2].active);
+    }
+
+    #[test]
+    fn easy_ignores_feed_from_before_wake() {
+        let now = 1_000_000;
+        let woke = now - 10 * 60;
+        // A feed 2 hours before the wake-up must not count as this cycle's Eat.
+        let events = vec![sleep(1, woke - 3600, Some(woke)), feed(2, woke - 2 * 3600, Some(woke - 2 * 3600 + 900))];
+        let view = easy_view(40, &events, now, 0);
+        assert_eq!(view.phase, EasyPhase::Eat);
+        assert!(!view.steps[0].done);
+    }
+
+    #[test]
+    fn easy_open_sleep_is_sleep_phase() {
+        let now = 1_000_000;
+        let woke = now - 90 * 60;
+        let fed_at = woke + 5 * 60;
+        let events = vec![
+            sleep(1, woke - 3600, Some(woke)),
+            feed(2, fed_at, Some(fed_at + 20 * 60)),
+            sleep(3, now - 10 * 60, None), // open sleep, still running
+        ];
+        let view = easy_view(40, &events, now, 0);
+        assert_eq!(view.phase, EasyPhase::Sleep);
+        assert!(view.headline.contains("Đang ngủ"));
+    }
+
+    #[test]
+    fn easy_guidance_mentions_cycle() {
+        assert!(easy_guidance(10).contains("EASY 3h"));
+        assert!(easy_guidance(200).contains("EASY 4h"));
+        assert!(easy_guidance(300).contains("2-3-4"));
+        assert!(easy_guidance(500).contains("5-6"));
     }
 }
 

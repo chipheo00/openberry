@@ -38,7 +38,9 @@
           var match = document.cookie.match(/(?:^|; )tz_offset=(-?\d+)/);
           if (!match || Number(match[1]) !== offset) {
             document.cookie = "tz_offset=" + offset + "; path=/; max-age=31536000; SameSite=Lax";
-            if (!match && !sessionStorage.getItem("hb_tz_reloaded")) {
+            // Reload whenever the cookie was missing OR stale (e.g. the device
+            // changed time zone since the last visit) so times render correctly.
+            if (!sessionStorage.getItem("hb_tz_reloaded")) {
               sessionStorage.setItem("hb_tz_reloaded", "1");
               location.reload();
             }

@@ -19,11 +19,11 @@ use super::AppState;
 use crate::auth::{self, CurrentUser};
 use crate::db::{self, Child};
 use crate::domain::{
-    self, age_days, child_views, day_bounds, event_view, events_for_day, filter_tracked_events,
-    format_date_long, format_duration_short, format_local_input, input_temperature_from_c,
-    input_volume_from_ml, local_date, parse_date, sweetspot_with_window, tile_summary, time_ago,
-    today_summary, today_summary_text, tz_offset, EventView, SweetSpotView, TileView, TodaySummary,
-    TrackingFlags,
+    self, age_days, child_views, day_bounds, easy_view, event_view, events_for_day,
+    filter_tracked_events, format_date_long, format_duration_short, format_local_input,
+    input_temperature_from_c, input_volume_from_ml, local_date, parse_date,
+    sweetspot_with_window, tile_summary, time_ago, today_summary, today_summary_text, tz_offset,
+    EasyView, EventView, SweetSpotView, TileView, TodaySummary, TrackingFlags,
 };
 
 #[derive(Clone, Debug, Serialize)]
@@ -61,6 +61,7 @@ pub(crate) struct HomeView {
     pub(crate) age_label: String,
     pub(crate) tracking: TrackingFlags,
     pub(crate) sweetspot: SweetSpotView,
+    pub(crate) easy: EasyView,
     pub(crate) sleep_goal_line: String,
     pub(crate) sleep: SleepTileView,
     pub(crate) nursing: NursingTileView,
@@ -277,6 +278,13 @@ pub(crate) async fn build_home_view(
         String::new()
     };
 
+    // EASY card: needs both sleep and feeds tracked to place the baby in a cycle.
+    let easy = if tracking.sleep && tracking.feeds {
+        easy_view(age_days_value, &today_events, now, offset)
+    } else {
+        easy_view(age_days_value, &[], now, offset)
+    };
+
     // Show today's bottle total on the bottle tile so caregivers can see daily intake at a glance.
     if tracking.bottle {
         let bottle_ml_today: i64 = today_events
@@ -434,6 +442,7 @@ pub(crate) async fn build_home_view(
         age_label: domain::age_label(&child.birth_date, today),
         tracking,
         sweetspot: sweetspot_view,
+        easy,
         sleep_goal_line,
         sleep: sleep_tile,
         nursing: nursing_tile,
