@@ -3,7 +3,7 @@
   <section class="sweetspot status-{{ home.sweetspot.status }}">
     <div class="sweetspot-copy">
       <div class="eyebrow eyebrow-light">
-        <span class="pulse-dot"></span> SweetSpot prediction
+        <span class="pulse-dot"></span> Dự đoán SweetSpot
         <span class="pill pill-dark">{{ home.sweetspot.nap_guidance }}</span>
       </div>
       <h1>{{ home.sweetspot.headline }}</h1>
@@ -19,10 +19,10 @@
       <div class="ring-inner">
         <span class="ring-label">{{ home.sweetspot.ring_label }}</span>
         <span class="ring-caption">
-          {% if home.sweetspot.status == 'asleep' %}asleep
-          {% elif home.sweetspot.status == 'waiting' %}to go
-          {% elif home.sweetspot.status == 'open' %}open
-          {% else %}window{% endif %}
+          {% if home.sweetspot.status == 'asleep' %}đang ngủ
+          {% elif home.sweetspot.status == 'waiting' %}còn lại
+          {% elif home.sweetspot.status == 'open' %}mở
+          {% else %}cửa sổ{% endif %}
         </span>
       </div>
     </div>

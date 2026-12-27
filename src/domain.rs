@@ -53,7 +53,8 @@ pub fn day_bounds(date: NaiveDate, offset: i32) -> (i64, i64) {
 }
 
 pub fn format_time(ts: i64, offset: i32) -> String {
-    local_dt(ts, offset).format("%-I:%M %p").to_string()
+    // 24-hour clock: the Vietnamese convention.
+    local_dt(ts, offset).format("%H:%M").to_string()
 }
 
 pub fn format_date_long(date: NaiveDate) -> String {
@@ -2538,14 +2539,14 @@ mod tests {
     fn when_label_shows_relative_time_for_today() {
         let now = parse_local_datetime("2026-12-17T10:00", 0).unwrap();
         let event = sleep(1, now - 5 * 60, Some(now));
-        assert_eq!(when_label(&event, 0, now), "9:55 AM · 5 phút trước");
+        assert_eq!(when_label(&event, 0, now), "09:55 · 5 phút trước");
     }
 
     #[test]
     fn when_label_keeps_yesterday_without_relative_time() {
         let now = parse_local_datetime("2026-12-17T10:00", 0).unwrap();
         let event = sleep(1, now - 26 * 3600, Some(now - 25 * 3600));
-        assert_eq!(when_label(&event, 0, now), "Hôm qua 8:00 AM");
+        assert_eq!(when_label(&event, 0, now), "Hôm qua 08:00");
     }
 
     #[test]
@@ -2553,11 +2554,11 @@ mod tests {
         // UTC-5: JS getTimezoneOffset() is +300.
         let ts = parse_local_datetime("2026-12-17T09:30", 300).unwrap();
         assert_eq!(format_local_input(ts, 300), "2026-12-17T09:30");
-        assert_eq!(format_time(ts, 300), "9:30 AM");
+        assert_eq!(format_time(ts, 300), "09:30");
         // UTC+2: JS offset is -120.
         let ts = parse_local_datetime("2026-12-17T09:30", -120).unwrap();
         assert_eq!(format_local_input(ts, -120), "2026-12-17T09:30");
-        assert_eq!(format_time(ts, -120), "9:30 AM");
+        assert_eq!(format_time(ts, -120), "09:30");
     }
 
     #[test]
@@ -2821,12 +2822,12 @@ mod tests {
             lines[0],
             "Ngày,Giờ,Loại,Tiêu đề,Tóm tắt,Ghi chú,Người chăm,Bắt đầu (UTC),Kết thúc (UTC)"
         );
-        assert!(lines[1].starts_with("2026-12-17,9:30 AM,bottle,Bú bình,120 ml,"));
+        assert!(lines[1].starts_with("2026-12-17,09:30,bottle,Bú bình,120 ml,"));
         // The quoted note keeps its comma, doubled quotes and newline.
         assert_eq!(
             csv,
             "Ngày,Giờ,Loại,Tiêu đề,Tóm tắt,Ghi chú,Người chăm,Bắt đầu (UTC),Kết thúc (UTC)\n\
-             2026-12-17,9:30 AM,bottle,Bú bình,120 ml,\"drank \"\"all\"\", then burped\nwell\",Sam,2026-12-17T14:30:00Z,\n"
+             2026-12-17,09:30,bottle,Bú bình,120 ml,\"drank \"\"all\"\", then burped\nwell\",Sam,2026-12-17T14:30:00Z,\n"
         );
     }
 

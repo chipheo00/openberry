@@ -22,12 +22,8 @@ const clockString = (totalSeconds: number): string => {
 
 const formatClockTime = (ms: number): string => {
   const date = new Date(ms);
-  const hours = date.getHours();
-  const minutes = date.getMinutes();
-  const suffix = hours >= 12 ? "PM" : "AM";
-  let hour12 = hours % 12;
-  if (hour12 === 0) hour12 = 12;
-  return hour12 + ":" + pad(minutes) + " " + suffix;
+  // 24-hour clock: the Vietnamese convention.
+  return pad(date.getHours()) + ":" + pad(date.getMinutes());
 }
 
 // Timers are shared: the server owns the live state (an open sleep event

@@ -2103,8 +2103,8 @@ mod tests {
             false,
             1_700_004_060,
         );
-        assert!(body.contains("11:20 PM"), "{body}");
-        assert!(!body.contains("10:13 PM"), "{body}");
+        assert!(body.contains("23:20"), "{body}");
+        assert!(!body.contains("22:13"), "{body}");
     }
 
     #[test]
